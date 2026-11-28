@@ -100,6 +100,20 @@ def add_cors(response):
 def options_handler(path):
     return "", 204
 
+# ── صفحه‌ی مینی‌اپ (همان سرویس، بدون آدرس جدا) ──
+_APP_DIR = os.path.dirname(os.path.abspath(__file__))
+
+@flask_app.get("/")
+@flask_app.get("/miniapp")
+def miniapp_index():
+    return send_from_directory(_APP_DIR, "index.html")
+
+@flask_app.get("/logo.png")
+def miniapp_logo():
+    if os.path.exists(os.path.join(_APP_DIR, "logo.png")):
+        return send_from_directory(_APP_DIR, "logo.png")
+    return "", 404
+
 # ── User Endpoints ──
 @flask_app.get("/api/me")
 @auth_required

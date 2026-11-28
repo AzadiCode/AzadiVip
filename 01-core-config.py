@@ -17,7 +17,7 @@ from functools import wraps
 import urllib.parse
 import re
 
-from flask import Flask, request, jsonify, g
+from flask import Flask, request, jsonify, g, send_from_directory
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, Bot, WebAppInfo
 from telegram.constants import ParseMode
 from telegram.error import BadRequest, Forbidden, RetryAfter

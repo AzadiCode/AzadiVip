@@ -2504,7 +2504,7 @@ body {
 // ═══════════════════════════════════════════════════════════
 // CONFIG
 // ═══════════════════════════════════════════════════════════
-const API_BASE = 'https://vip-hzof.onrender.com';
+const API_BASE = '';  // همان سرور؛ آدرس جدا لازم نیست
 
 // ── مسیر لوگوی برند ──
 // اسم/آدرس فایل لوگو که در گیت‌هاب کنار index.html آپلود می‌کنید را همینجا جایگزین کنید.
@@ -2558,11 +2558,24 @@ async function api(path, opts = {}) {
     headers['X-Init-Data'] = initData;
   }
   
-  const res = await fetch(API_BASE + path, {
-    ...opts,
-    headers,
-    body: opts.body ? JSON.stringify(opts.body) : undefined,
-  });
+  // تایم‌اوت: اگر سرور خواب/گیر کرده بود، لودینگ تا ابد نمی‌ماند
+  const ctrl = new AbortController();
+  const tmr = setTimeout(() => ctrl.abort(), 25000);
+  let res;
+  try {
+    res = await fetch(API_BASE + path, {
+      ...opts,
+      headers,
+      signal: ctrl.signal,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+  } catch (e) {
+    throw new Error(e && e.name === 'AbortError'
+      ? 'سرور پاسخ نمی‌دهد (شاید در حال بیدار شدن است). چند ثانیه بعد دوباره باز کنید'
+      : 'اتصال به سرور برقرار نشد');
+  } finally {
+    clearTimeout(tmr);
+  }
   
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `خطای ${res.status}`);
