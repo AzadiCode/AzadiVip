@@ -4559,6 +4559,9 @@ async function init() {
   const loginError = document.getElementById('login-error');
   const loginLoader = document.getElementById('login-loader');
   loginScreen.style.display = 'flex';
+  // بخش اتصال (اسپینر + پیام خطا) داخل این بلوک است و قبلاً همیشه مخفی می‌ماند
+  const _tgSec = document.getElementById('login-telegram-section');
+  if (_tgSec) _tgSec.style.display = 'block';
   
   // حالت ۱: از تلگرام باز شده
   if (initData && !initData.startsWith('browser:')) {
