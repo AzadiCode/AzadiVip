@@ -18,7 +18,7 @@ def bot_fire(make) -> bool:
     return True
 
 
-_RES_LABEL = {"sl": "SL ✗", "be": "سربه‌سر ●", "manual": "خروج دستی"}
+_RES_LABEL = {"sl": "SL ✗", "be": "سربه‌سر", "manual": "خروج دستی"}
 
 
 def _res_label(res: str) -> str:
@@ -38,7 +38,7 @@ def _sgn(x: float) -> str:
     return f"+{x:.2f}$" if x > 0 else (f"{x:.2f}$" if x < 0 else "0$")
 
 
-def _webapp_row(label="▸ باز کردن داشبورد"):
+def _webapp_row(label="باز کردن داشبورد"):
     return [InlineKeyboardButton(label, web_app=WebAppInfo(url=WEBAPP_URL))] if WEBAPP_URL else []
 
 
@@ -47,7 +47,7 @@ def _mark_kb(sid: str, mark=None):
     no = ("✗ نگرفتم ✓" if mark is False else "✗ نگرفتم")
     rows = [[InlineKeyboardButton(yes, callback_data=f"mark:{sid}:1"),
              InlineKeyboardButton(no, callback_data=f"mark:{sid}:0")]]
-    rows.append([InlineKeyboardButton("❖ منوی شراکت", callback_data="sh:menu")])
+    rows.append([InlineKeyboardButton("منوی شراکت", callback_data="sh:menu")])
     w = _webapp_row()
     if w:
         rows.append(w)
@@ -58,18 +58,18 @@ def signal_text(sig: dict, lot: float = None, mark=None, special: bool = None) -
     buy = sig["direction"] == "buy"
     if special is None:
         special = bool(sig.get("special"))
-    tps = "\n".join(f"▸ TP{i + 1}: <code>{_fmt_price(t)}</code>" for i, t in enumerate(sig.get("tps") or []))
-    t = (f"{'✦' if special else ''} <b>سیگنال {'ویژه ' if special else ''}#{sig.get('no', '')} · {sig['symbol']}</b>\n"
-         f"{'▲ BUY' if buy else '▼ SELL'}\n\n"
-         f"▸ ورود: <code>{_fmt_price(sig['entry'])}</code>\n"
-         f"▸ حد ضرر: <code>{_fmt_price(sig['sl'])}</code>\n{tps}")
+    tps = "\n".join(f"★ TP{i + 1}: <code>{_fmt_price(t)}</code>" for i, t in enumerate(sig.get("tps") or []))
+    t = (f"{'✦ ' if special else ''}<b>سیگنال {'ویژه ' if special else ''}#{sig.get('no', '')} · {sig['symbol']}</b>\n"
+         f"{'▲ خرید (BUY)' if buy else '▼ فروش (SELL)'}\n\n"
+         f"◆ ورود: <code>{_fmt_price(sig['entry'])}</code>\n"
+         f"◇ حد ضرر: <code>{_fmt_price(sig['sl'])}</code>\n{tps}")
     if lot:
-        t += f"\n\n لات سطح تو: <b>{lot}</b>"
+        t += f"\n\nلات سطح تو: <b>{lot}</b>"
     if sig.get("note"):
-        t += f"\n {_html.escape(sig['note'])}"
-    t += "\n\n اگر وارد این معامله شدی «گرفتم» را بزن. سهم فقط روی معامله‌هایی حساب می‌شود که علامت زده‌ای."
+        t += f"\nتوضیح: {_html.escape(sig['note'])}"
+    t += "\n\nاگر وارد این معامله شدی، «گرفتم» را بزن. سهم فقط از معامله‌هایی حساب می‌شود که علامت زده‌ای."
     if mark is not None:
-        t += f"\n\n{'✓ علامت زدی: گرفتم' if mark else '✗ علامت زدی: نگرفتم'}"
+        t += f"\n\n{'✓ ثبت شد: گرفتم' if mark else '✗ ثبت شد: نگرفتم'}"
     return t
 
 
@@ -112,7 +112,7 @@ async def share_broadcast_signal(bot, sid: str):
         if await _safe_send(bot, acc["uid"], signal_text(sig, lot, special=special), _mark_kb(sid, None)):
             sent += 1
         await asyncio.sleep(0.05)   # فقط رعایت محدودیت نرخ تلگرام؛ تأخیر عمدی نیست
-    log.info(f"▸ share signal #{sig.get('no')}{' (special)' if special else ''} sent to {sent} accounts")
+    log.info(f"share signal #{sig.get('no')}{' (special)' if special else ''} sent to {sent} accounts")
     return sent
 
 
@@ -121,19 +121,19 @@ async def share_broadcast_result(bot, sid: str):
     if not sig or sig.get("status") != "closed":
         return
     cfg = share_store.get_config()
-    icon = "✓" if (sig.get("pnl_per_lot") or 0) > 0 else ("✗" if (sig.get("pnl_per_lot") or 0) < 0 else "●")
+    icon = "✓" if (sig.get("pnl_per_lot") or 0) > 0 else ("✗" if (sig.get("pnl_per_lot") or 0) < 0 else "—")
     for acc in share_store.list_accounts({"status": "active"}):
         marks = share_store.get_marks(acc["uid"])
         taken = share_is_taken(marks, sid, cfg)
         lot = share_user_lot(acc, cfg)
         pnl = user_trade_pnl(sig.get("pnl_per_lot") or 0.0, lot)
         text = (f"{icon} <b>نتیجه‌ی سیگنال #{sig.get('no')} · {sig['symbol']}</b>\n"
-                f"▸ {_res_label(sig['result'])} · خروج <code>{_fmt_price(sig['exit_price'])}</code>\n"
-                f"▸ {sig.get('pips', 0)} پیپ · {sig.get('r_multiple', 0)}R\n")
+                f"{_res_label(sig['result'])} · خروج <code>{_fmt_price(sig['exit_price'])}</code>\n"
+                f"{sig.get('pips', 0)} پیپ · {sig.get('r_multiple', 0)}R\n")
         if taken:
-            text += f"\n سود/زیان شما با لات {lot}: <b>{_sgn(pnl)}</b>"
+            text += f"\nسود/زیان شما با لات {lot}: <b>{_sgn(pnl)}</b>"
         else:
-            text += "\n این معامله را نگرفته بودی؛ در محاسبه نیامد."
+            text += "\nاین معامله را نگرفته بودی؛ در محاسبه نیامد."
         await _safe_send(bot, acc["uid"], text, InlineKeyboardMarkup([_webapp_row()]) if WEBAPP_URL else None)
         await asyncio.sleep(0.05)
 
@@ -143,7 +143,7 @@ async def share_broadcast_void(bot, sid: str):
     if not sig:
         return
     for acc in share_store.list_accounts({"status": "active"}):
-        await _safe_send(bot, acc["uid"], f"● سیگنال #{sig.get('no')} ({sig['symbol']}) لغو شد؛ در محاسبه نمی‌آید.")
+        await _safe_send(bot, acc["uid"], f"سیگنال #{sig.get('no')} ({sig['symbol']}) لغو شد؛ در محاسبه نمی‌آید.")
         await asyncio.sleep(0.05)
 
 
@@ -183,9 +183,9 @@ async def on_mark_callback(q):
 
 def _invoice_text(inv: dict, head: str) -> str:
     due = _iso_dt(inv.get("due_at"))
-    return (f"{head}\n\n❖ مبلغ: <b>{inv['amount']}$</b>\n"
-            f"▸ مهلت پرداخت: <b>{due.strftime('%Y-%m-%d %H:%M') if due else '-'}</b>\n\n"
-            "▲ مبلغ را دقیقاً و به همان عدد واریز کن؛ این مبلغ یکتا مخصوص توست.\n\n"
+    return (f"{head}\n\nمبلغ: <b>{inv['amount']}$</b>\n"
+            f"◷ مهلت پرداخت: <b>{due.strftime('%Y-%m-%d %H:%M') if due else '-'}</b>\n\n"
+            "⚑ مبلغ را دقیقاً و به همان عدد واریز کن؛ این مبلغ یکتا مخصوص توست.\n\n"
             f"{share_store.get_config().get('pay_info') or ''}\n\n"
             "بعد از پرداخت، شناسه‌ی تراکنش (TXID) را با دکمه‌ی «ثبت TXID» همین‌جا بفرست.")
 
@@ -199,55 +199,55 @@ async def share_dispatch_events(bot, events: list):
             if _iid and kind in ("invoice", "invoice_reminder"):
                 _rows.append([InlineKeyboardButton("ثبت TXID", callback_data=f"sh:tx:{_iid}")])
             _rows.append([InlineKeyboardButton("صورتحساب‌ها", callback_data="sh:inv"),
-                          InlineKeyboardButton("❖ منوی شراکت", callback_data="sh:menu")])
+                          InlineKeyboardButton("منوی شراکت", callback_data="sh:menu")])
             if WEBAPP_URL:
                 _rows.append(_webapp_row("باز کردن داشبورد"))
             kb = InlineKeyboardMarkup(_rows)
             if kind == "period":
                 r = ev["row"]
                 if r.get("waived"):
-                    txt = (f"✦ <b>دوره‌ی رایگان</b> ({r['period_start']})\nسود/زیان: <b>{_sgn(r['gross'])}</b>\n"
+                    txt = (f"<b>دوره‌ی رایگان</b> ({r['period_start']})\nسود/زیان: <b>{_sgn(r['gross'])}</b>\n"
                            "در روزهای رایگان چیزی پرداخت نمی‌کنی.")
                 elif r["gross"] < 0:
-                    txt = (f"❖ <b>گزارش تسویه</b> ({r['period_start']} تا {r['period_end']})\n"
+                    txt = (f"<b>گزارش تسویه</b> ({r['period_start']} تا {r['period_end']})\n"
                            f"نتیجه: <b>{_sgn(r['gross'])}</b>\nسهمی پرداخت نمی‌شود؛ ضرر به «ضرر جبران‌نشده» اضافه می‌شود "
                            f"(مانده: {r['carry_after']}$) و از سود دوره‌ی بعد کسر می‌شود.")
                 elif r["fee"] > 0:
-                    txt = (f"❖ <b>گزارش تسویه</b> ({r['period_start']} تا {r['period_end']})\n"
+                    txt = (f"<b>گزارش تسویه</b> ({r['period_start']} تا {r['period_end']})\n"
                            f"سود ناخالص: <b>{_sgn(r['gross'])}</b>\n"
                            + (f"جبران ضرر قبلی: {_sgn(-(r['gross'] - r['taxable']))}\n" if r['reduced'] else "")
-                           + f"مشمول سهم: {r['taxable']}$ × {r['pct']}%\n❖ سهم: <b>{r['fee']}$</b>")
+                           + f"مشمول سهم: {r['taxable']}$ × {r['pct']}%\nسهم: <b>{r['fee']}$</b>")
                 else:
                     continue
                 await _safe_send(bot, uid, txt)
             elif kind == "invoice":
-                await _safe_send(bot, uid, _invoice_text(ev["invoice"], "❖ <b>صورتحساب جدید شراکت در سود</b>"), kb)
+                await _safe_send(bot, uid, _invoice_text(ev["invoice"], "<b>صورتحساب جدید شراکت در سود</b>"), kb)
             elif kind == "invoice_reminder":
-                await _safe_send(bot, uid, _invoice_text(ev["invoice"], "❖ <b>یادآوری پرداخت سهم</b>"), kb)
+                await _safe_send(bot, uid, _invoice_text(ev["invoice"], "<b>یادآوری پرداخت سهم</b>"), kb)
             elif kind == "suspended":
                 await _safe_send(bot, uid, "✗ <b>دسترسی‌ات متوقف شد، چون صورتحساب در مهلت مقرر پرداخت نشد.</b>\n"
                                            "بعد از پرداخت و تأیید ادمین، دسترسی‌ات دوباره فعال می‌شود.", kb)
                 await _kick_from_vip(bot, uid)
                 for admin in ADMIN_IDS:
                     u = storage.get_user(uid) or {}
-                    await _safe_send(bot, admin, f"▲ تعلیق حساب سهم: {_html.escape(_tg_name(u))} (<code>{uid}</code>) — صورتحساب {ev['invoice']['amount']}$")
+                    await _safe_send(bot, admin, f"تعلیق حساب سهم: {_html.escape(_tg_name(u))} (<code>{uid}</code>) — صورتحساب {ev['invoice']['amount']}$")
             elif kind == "restored":
                 await _safe_send(bot, uid, "✓ دسترسی شما دوباره فعال شد.", kb)
             elif kind.startswith("verify_"):
                 label = ev.get("label") or kind
                 credit = ev.get("credit")
                 await _safe_send(bot, uid,
-                                 f"❖ <b>نتیجه‌ی اعتبارسنجی:</b> {label}\n"
+                                 f"<b>نتیجه‌ی اعتبارسنجی:</b> {label}\n"
                                  f"امتیاز اعتبار فعلی: <b>{credit}/100</b>\n"
                                  "امتیاز بالا یعنی تخفیف روی درصد سهم و دسترسی به سیگنال‌های ویژه. سیگنال‌های عادی همیشه بدون تأخیر ارسال می‌شود.", kb)
             elif kind == "auto_tx":
                 inv = ev.get("invoice") or {}
                 await _safe_send(bot, uid,
-                                 f"▸ پرداخت صورتحساب {inv.get('amount')}$ روی زنجیره تأیید و ثبت شد. دسترسی شما برقرار است.", kb)
+                                 f"پرداخت صورتحساب {inv.get('amount')}$ روی زنجیره تأیید و ثبت شد. دسترسی شما برقرار است.", kb)
             elif kind == "login_changed":
-                await _safe_send(bot, uid, f"▸ شماره‌ی حساب شما به <code>{_html.escape(str(ev.get('login') or ''))}</code> تغییر کرد.")
+                await _safe_send(bot, uid, f"شماره‌ی حساب شما به <code>{_html.escape(str(ev.get('login') or ''))}</code> تغییر کرد.")
             elif kind == "login_rejected":
-                await _safe_send(bot, uid, "▸ درخواست تغییر شماره‌ی حساب رد شد.")
+                await _safe_send(bot, uid, "درخواست تغییر شماره‌ی حساب رد شد.")
             await asyncio.sleep(0.05)
         except Exception as e:
             log.warning(f"share event {ev.get('kind')} failed: {e}")
@@ -272,9 +272,9 @@ async def share_send_vip_link(bot, uid: int):
         return None
     link = await generate_vip_link(bot, uid, "share", exp)
     if link:
-        await _safe_send(bot, uid, f"✦ <b>به شراکت در سود خوش آمدی!</b>\n\nلینک اختصاصی کانال VIP:\n<code>{link}</code>\n\n"
+        await _safe_send(bot, uid, f"<b>به شراکت در سود خوش آمدی!</b>\n\nلینک اختصاصی کانال VIP:\n<code>{link}</code>\n\n"
                                    "<i>این لینک یک‌بار مصرف است و فقط برای خودت کار می‌کند.</i>\n\n"
-                                   "❖ قدم بعدی: از منوی «تأیید روزانه» کد امروز را بگیر و یک ویدیوی کوتاه از تاریخچه‌ی معامله‌های همان روز بفرست؛ شماره‌ی حسابت و کد امروز باید در ویدیو دیده شود.",
+                                   "قدم بعدی: از منوی «تأیید روزانه» کد امروز را بگیر و یک ویدیوی کوتاه از تاریخچه‌ی معامله‌های همان روز بفرست؛ شماره‌ی حسابت و کد امروز باید در ویدیو دیده شود.",
                          InlineKeyboardMarkup([_webapp_row()]) if WEBAPP_URL else None)
     return link
 
@@ -296,7 +296,7 @@ async def _mark_reminders(bot, cfg: dict):
         share_store.save_account(acc["uid"], {"last_mark_reminder": today})
         if unmarked and not cfg.get("unmarked_counts_as_taken"):
             await _safe_send(bot, acc["uid"],
-                             f"❖ <b>{len(unmarked)} سیگنال امروز هنوز علامت‌گذاری نشده است.</b>\n"
+                             f"<b>{len(unmarked)} سیگنال امروز هنوز علامت‌گذاری نشده است.</b>\n"
                              "هر معامله‌ای را که وارد شدی با «گرفتم» ثبت کن تا در محاسبه بیاید؛ معامله‌ی بدون علامت، نگرفته حساب می‌شود.",
                              InlineKeyboardMarkup([_webapp_row("✓ علامت‌زدن")]) if WEBAPP_URL else None)
             await asyncio.sleep(0.05)

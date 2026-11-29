@@ -10,10 +10,10 @@
 from telegram import BotCommand
 
 _SEP = "━━━━━━━━━━━━━━"
-_TIER_ICON = {"small": "▲", "medium": "●", "large": "▼"}
+_TIER_ICON = {}
 _PERIOD_FA = {"daily": "روزانه", "weekly": "هفتگی"}
 _VERIFY_FA = {"waiting": "منتظر ویدیوی تو ", "submitted": "در حال بررسی ", "approved": "تأیید شد ✓",
-              "rejected": "رد شد ✗", "suspicious": "نیاز به بررسی ▲"}
+              "rejected": "رد شد ✗", "suspicious": "نیاز به بررسی"}
 
 
 # ══════════════════════════════════════════════════════════════════════
@@ -43,8 +43,8 @@ def _tier_label(cfg: dict, tier: str) -> str:
 
 def _nav_rows(extra=None, menu=True):
     rows = list(extra or [])
-    tail = [_b("❖ منوی شراکت", "sh:menu")] if menu else []
-    tail.append(_b("✦ منوی اصلی", "home"))
+    tail = [_b("منوی شراکت", "sh:menu")] if menu else []
+    tail.append(_b("منوی اصلی", "home"))
     rows.append(tail)
     return rows
 
@@ -89,7 +89,7 @@ async def _need_member(update: Update) -> bool:
     cfg, acc = await _load(update.effective_user.id)
     if acc:
         return True
-    await _show(update, "✦ این بخش فقط برای اعضای «شراکت در سود» است.\nابتدا عضو شو؛ فقط چند ثانیه زمان می‌برد.",
+    await _show(update, "این بخش فقط برای اعضای «شراکت در سود» است.\nابتدا عضو شو؛ فقط چند ثانیه زمان می‌برد.",
                 _nav_rows([[_b("شروع شراکت در سود", "sh:join")]], menu=False))
     return False
 
@@ -102,10 +102,10 @@ async def shb_home(update: Update, ctx: ContextTypes.DEFAULT_TYPE, edit: bool = 
     cfg, acc = await _load(user.id)
     name = _e(user.first_name or "دوست من")
     text = (
-        "✦ <b>Azadi VIP Trading Terminal</b>\n\n"
+        "<b>Azadi VIP Trading Terminal</b>\n\n"
         f"سلام {name}\n"
         "اینجا سیگنال‌های طلا را سریع، شفاف و بدون تأخیر دریافت می‌کنی.\n\n"
-        "❖ <b>شراکت در سود</b>\n"
+        "<b>شراکت در سود</b>\n"
         "بدون پرداخت اولیه شروع کن. فقط از سود واقعی معامله‌هایت سهم پرداخت می‌کنی و اگر سود نکنی، چیزی نمی‌پردازی.\n\n"
         "از دکمه‌های زیر شروع کن\n"
         "<i>(بار اول ممکن است لازم باشد VPN روشن باشد)</i>"
@@ -113,7 +113,7 @@ async def shb_home(update: Update, ctx: ContextTypes.DEFAULT_TYPE, edit: bool = 
     rows = []
     if WEBAPP_URL:
         rows.append([InlineKeyboardButton("داشبورد VIP", web_app=WebAppInfo(url=WEBAPP_URL))])
-    rows.append([_b("❖ شراکت در سود", "sh:menu")])
+    rows.append([_b("شراکت در سود", "sh:menu")])
     if acc:
         rows.append([_b("سیگنال‌ها", "sh:sig"), _b("حساب من", "sh:acc")])
     if cfg.get("sub_enabled") and WEBAPP_URL:
@@ -132,72 +132,72 @@ async def shb_menu(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     uid = update.effective_user.id
     cfg, acc = await _load(uid)
     if not cfg.get("share_enabled"):
-        await _show(update, "✦ <b>شراکت در سود فعلاً غیرفعال است.</b>\nبه‌زودی دوباره فعال می‌شود.", _nav_rows(menu=False))
+        await _show(update, "<b>شراکت در سود فعلاً غیرفعال است.</b>\nبه‌زودی دوباره فعال می‌شود.", _nav_rows(menu=False))
         return
     if not acc:
         lines = []
         for k, t in cfg["tiers"].items():
-            lines.append(f"{_TIER_ICON.get(k, '◇')} <b>{_e(t['label'])}</b> ({_e(t['range'])}) · لات {t['lot']} · سهم {_pct(_tier_pct(cfg, k))}")
+            lines.append(f"<b>{_e(t['label'])}</b> ({_e(t['range'])}) · لات {t['lot']} · سهم {_pct(_tier_pct(cfg, k))}")
         text = (
             "❖ <b>شراکت در سود</b>\n"
             "سیگنال‌های VIP را رایگان دریافت کن و فقط از سود واقعی‌ات سهم پرداخت کن.\n\n"
-            f"✓ {cfg.get('trial_days', 3)} روز اول کاملاً رایگان\n"
-            "✓ سهم فقط از سود حساب می‌شود\n"
-            "✓ دوره‌ای که با ضرر تمام شود، پرداختی ندارد\n"
-            "✓ سیگنال‌ها بدون تأخیر داخل همین چت ارسال می‌شود\n\n"
+            f"• {cfg.get('trial_days', 3)} روز اول کاملاً رایگان\n"
+            "• سهم فقط از سود حساب می‌شود\n"
+            "• دوره‌ای که با ضرر تمام شود، پرداختی ندارد\n"
+            "• سیگنال‌ها بدون تأخیر داخل همین چت ارسال می‌شود\n\n"
             f"{_SEP}\n<b>سطح‌های حساب</b>\n" + "\n".join(lines) + "\n\n"
             "<i>سطح را بر اساس موجودی واقعی حساب معاملاتی‌ات انتخاب می‌کنی.</i>"
         )
         rows = [[_b("شروع شراکت در سود", "sh:join")],
                 [_b("چطور کار می‌کند؟", "sh:about"), _b("کارنامه‌ی شفاف", "sh:rec")],
-                [_b("✦ منوی اصلی", "home")]]
+                [_b("منوی اصلی", "home")]]
         await _show(update, text, rows)
         return
 
     st = await asyncio.to_thread(share_state_for_user, uid)
     a, t = st["account"], st.get("totals") or {}
     unpaid = [i for i in st["invoices"] if i["status"] in ("unpaid", "submitted")]
-    head = ("✗ <b>دسترسی‌ات فعلاً قطع است.</b>" if a["status"] == "suspended" else "✓ <b>حسابت فعال است.</b>")
+    head = ("<b>دسترسی‌ات فعلاً قطع است.</b>" if a["status"] == "suspended" else "<b>حسابت فعال است.</b>")
     lines = [f"❖ <b>شراکت در سود</b>\n{head}", _SEP,
-             f"▸ سطح {_e(_tier_label(cfg, a['tier']))} · لات {a['lot']}",
-             f"▸ درصد سهم: <b>{_pct(a['pct'])}</b> ({_PERIOD_FA.get(a['period'], '')})"]
+             f"سطح {_e(_tier_label(cfg, a['tier']))} · لات {a['lot']}",
+             f"درصد سهم: <b>{_pct(a['pct'])}</b> ({_PERIOD_FA.get(a['period'], '')})"]
     if a.get("trial_days_left", 0) > 0:
-        lines.append(f"✦ <b>{a['trial_days_left']} روز</b> دوره‌ی رایگان باقی مانده")
-    lines.append(f"▸ سود/زیان امروز: <b>{_sgn(float(t.get('today_pnl') or 0))}</b>")
+        lines.append(f"<b>{a['trial_days_left']} روز</b> دوره‌ی رایگان باقی مانده")
+    lines.append(f"سود/زیان امروز: <b>{_sgn(float(t.get('today_pnl') or 0))}</b>")
     if a.get("loss_carry", 0) > 0:
-        lines.append(f"▸ ضرر جبران‌نشده: <b>{_fmt_price(a['loss_carry'])}$</b>")
+        lines.append(f"ضرر جبران‌نشده: <b>{_fmt_price(a['loss_carry'])}$</b>")
     if unpaid:
-        lines.append(f"▸ صورتحساب پرداخت‌نشده: <b>{len(unpaid)} مورد / {_fmt_price(sum(float(i['amount']) for i in unpaid))}$</b>")
+        lines.append(f"صورتحساب پرداخت‌نشده: <b>{len(unpaid)} مورد / {_fmt_price(sum(float(i['amount']) for i in unpaid))}$</b>")
     v = st.get("verify")
     if v:
-        lines.append(f"▸ امتیاز اعتبار: <b>{v['credit']}/100</b>")
+        lines.append(f"امتیاز اعتبار: <b>{v['credit']}/100</b>")
     open_unmarked = [g for g in st["signals"] if g["status"] == "open" and g["markable"] and g["mark"] is None]
     if open_unmarked:
-        lines.append(f"\n❖ {len(open_unmarked)} سیگنال باز هنوز علامت‌گذاری نشده است.")
+        lines.append(f"\n{len(open_unmarked)} سیگنال باز هنوز علامت‌گذاری نشده است.")
     rows = [[_b("حساب من", "sh:acc"), _b("سیگنال‌ها", "sh:sig")],
             [_b("صورتحساب‌ها" + (f" ({len(unpaid)})" if unpaid else ""), "sh:inv"), _b("سابقه‌ی تسویه‌ها", "sh:hist")],
             [_b("تأیید روزانه", "sh:ver"), _b("دعوت دوستان", "sh:ref")],
             [_b("تنظیمات", "sh:set"), _b("کارنامه‌ی شفاف", "sh:rec")]]
     if WEBAPP_URL:
         rows.append([InlineKeyboardButton("باز کردن داشبورد", web_app=WebAppInfo(url=WEBAPP_URL))])
-    rows.append([_b("✦ منوی اصلی", "home")])
+    rows.append([_b("منوی اصلی", "home")])
     await _show(update, "\n".join(lines), rows)
 
 
 def _rules_text(cfg: dict) -> str:
-    unmarked = ("معامله‌ای که علامت نزنی، «وارد شده» حساب می‌شود." if cfg.get("unmarked_counts_as_taken")
+    unmarked = ("معامله‌ای که علامت نزنی، وارد‌شده حساب می‌شود." if cfg.get("unmarked_counts_as_taken")
                 else "معامله‌ای که علامت نزنی، در محاسبه نمی‌آید.")
     return (
-        f"❖ <b>{cfg.get('trial_days', 3)} روز اول کاملاً رایگان است</b> و در این مدت هیچ سهمی پرداخت نمی‌کنی.\n\n"
-        f"❖ فقط معامله‌هایی حساب می‌شوند که «گرفتم» زده‌ای و سود و زیانشان با لات سطح خودت محاسبه می‌شود. {unmarked}\n\n"
-        "❖ اگر دوره‌ای با ضرر تمام شود، سهمی پرداخت نمی‌کنی و ضرر به‌عنوان «ضرر جبران‌نشده» ذخیره می‌شود. "
-        "در دوره‌ی بعد، اول این ضرر از سودت کسر می‌شود و سهم از مبلغ باقی‌مانده حساب می‌شود؛ "
+        f"۱. {cfg.get('trial_days', 3)} روز اول کاملاً رایگان است و در این مدت هیچ سهمی پرداخت نمی‌کنی.\n\n"
+        f"۲. فقط معامله‌هایی حساب می‌شوند که «گرفتم» زده‌ای. سود و زیان آن‌ها با لات سطح خودت محاسبه می‌شود. {unmarked}\n\n"
+        "۳. اگر دوره‌ای با ضرر تمام شود، سهمی پرداخت نمی‌کنی و ضرر به‌عنوان «ضرر جبران‌نشده» ثبت می‌شود. "
+        "در دوره‌ی بعد، اول این ضرر از سودت کم می‌شود و سهم فقط از مبلغ باقی‌مانده محاسبه می‌شود، "
         f"آن هم با {cfg.get('loss_pct_reduction', 10)} واحد درصد کمتر (حداقل {cfg.get('min_pct', 5)}٪).\n\n"
-        f"❖ اگر ضرر جبران‌نشده تا {cfg.get('loss_expire_days', 14)} روز جبران نشود، از حسابت پاک می‌شود.\n\n"
-        f"❖ اگر مبلغ صورتحساب کمتر از {cfg.get('min_invoice', 1)}$ باشد، به دوره‌ی بعد منتقل می‌شود. "
-        f"برای پرداخت هر صورتحساب {cfg.get('due_hours', 48)} ساعت فرصت داری؛ در صورت تأخیر، دسترسی‌ات موقتاً قطع می‌شود.\n\n"
-        f"❖ تغییر سطح هر {cfg.get('tier_lock_days', 30)} روز، تغییر زمان تسویه هر {cfg.get('period_lock_days', 7)} روز "
-        f"و تغییر مسیر هر {cfg.get('track_lock_days', 30)} روز فقط یک‌بار امکان‌پذیر است."
+        f"۴. اگر ضرر جبران‌نشده تا {cfg.get('loss_expire_days', 14)} روز جبران نشود، از حسابت پاک می‌شود.\n\n"
+        f"۵. صورتحسابِ کمتر از {cfg.get('min_invoice', 1)}$ به دوره‌ی بعد منتقل می‌شود. "
+        f"برای پرداخت هر صورتحساب {cfg.get('due_hours', 48)} ساعت فرصت داری؛ اگر دیر شود، دسترسی‌ات موقتاً قطع می‌شود.\n\n"
+        f"۶. تغییر سطح هر {cfg.get('tier_lock_days', 30)} روز، تغییر زمان تسویه هر {cfg.get('period_lock_days', 7)} روز "
+        f"و تغییر مسیر هر {cfg.get('track_lock_days', 30)} روز فقط یک‌بار ممکن است."
     )
 
 
@@ -205,10 +205,13 @@ async def shb_about(update: Update, ctx):
     cfg, acc = await _load(update.effective_user.id)
     text = (
         "❖ <b>شراکت در سود چطور کار می‌کند؟</b>\n\n"
-        "✦ <b>ثبت‌نام:</b> سطح حسابت و زمان تسویه را انتخاب می‌کنی و قوانین را می‌پذیری.\n"
-        "✦ <b>دریافت سیگنال:</b> لینک کانال VIP را می‌گیری و سیگنال‌ها هم‌زمان داخل همین چت برایت ارسال می‌شود.\n"
-        "✦ <b>علامت‌زدن:</b> هر معامله‌ای را که وارد شدی با «گرفتم» ثبت می‌کنی؛ بقیه را «نگرفتم» بزن.\n"
-        "✦ <b>تسویه:</b> آخر هر دوره سود و زیان معامله‌هایت محاسبه می‌شود. سهم ما فقط از سود گرفته می‌شود و اگر سود نکرده باشی، چیزی نمی‌پردازی.\n\n"
+        "تو سیگنال‌های VIP را رایگان می‌گیری و فقط وقتی معامله‌هایت سود کرد، بخشی از همان سود را به ما می‌دهی. "
+        "اگر سود نکنی، چیزی پرداخت نمی‌کنی.\n\n"
+        "<b>مراحل کار</b>\n"
+        "۱. سطح حساب و زمان تسویه را انتخاب می‌کنی و قوانین را می‌پذیری.\n"
+        "۲. لینک کانال VIP را می‌گیری و سیگنال‌ها هم‌زمان داخل همین چت برایت ارسال می‌شود.\n"
+        "۳. هر معامله‌ای را که وارد شدی، با دکمه‌ی «گرفتم» ثبت می‌کنی.\n"
+        "۴. آخر هر دوره، سود و زیان معامله‌هایت محاسبه می‌شود و سهم ما فقط از سود کسر می‌شود.\n\n"
         f"{_SEP}\n<b>قوانین</b>\n\n{_rules_text(cfg)}"
     )
     rows = [] if acc else [[_b("شروع شراکت در سود", "sh:join")]]
@@ -230,10 +233,10 @@ async def shb_join_start(update: Update, ctx):
     ctx.user_data.pop("sh_await", None)
     rows = []
     for k, t in cfg["tiers"].items():
-        rows.append([_b(f"{_TIER_ICON.get(k, '◇')} {t['label']} · {t['range']} · {_pct(_tier_pct(cfg, k))}", f"sh:t:{k}")])
-    rows.append([_b("‹ بازگشت", "sh:menu")])
+        rows.append([_b(f"{t['label']} · {t['range']} · {_pct(_tier_pct(cfg, k))}", f"sh:t:{k}")])
+    rows.append([_b("بازگشت", "sh:menu")])
     await _show(update,
-                "❖ <b>مرحله‌ی ۱ از ۴ — سطح حساب</b>\n\n"
+                "<b>مرحله‌ی ۱ از ۴ — سطح حساب</b>\n\n"
                 "موجودی واقعی حساب معاملاتی‌ات کدام بازه است؟\n"
                 "حجم معامله (لات) و درصد سهم از روی همین سطح تعیین می‌شود.\n\n"
                 "<i>درصدهای نشان‌داده‌شده برای تسویه‌ی روزانه است.</i>", rows)
@@ -246,9 +249,9 @@ async def shb_join_tier(update: Update, ctx, tier: str):
     ctx.user_data.setdefault("sh_join", {})["tier"] = tier
     rows = [[_b(f"روزانه · سهم {_pct(_tier_pct(cfg, tier, 'daily'))}", "sh:p:daily")],
             [_b(f"هفتگی · سهم {_pct(_tier_pct(cfg, tier, 'weekly'))}", "sh:p:weekly")],
-            [_b("‹ تغییر سطح", "sh:join")]]
+            [_b("تغییر سطح", "sh:join")]]
     await _show(update,
-                "❖ <b>مرحله‌ی ۲ از ۴ — تسویه هر چند وقت یک‌بار باشد؟</b>\n\n"
+                "<b>مرحله‌ی ۲ از ۴ — تسویه هر چند وقت یک‌بار باشد؟</b>\n\n"
                 "روزانه: هر شب سود و زیان همان روز تسویه می‌شود.\n"
                 "هفتگی: هر هفته (دوشنبه تا یکشنبه) یک‌بار تسویه می‌شود.", rows)
 
@@ -263,7 +266,7 @@ async def shb_join_period(update: Update, ctx, period: str):
     j["period"] = period
     ctx.user_data["sh_await"] = {"kind": "join_login"}
     await _show(update,
-                "❖ <b>مرحله‌ی ۳ از ۴ — شماره‌ی حساب معاملاتی</b>\n\n"
+                "<b>مرحله‌ی ۳ از ۴ — شماره‌ی حساب معاملاتی</b>\n\n"
                 "شماره‌ی حساب معاملاتی‌ات را همین‌جا بنویس و ارسال کن.\n"
                 "اگر الان آماده نیست، «رد شدن» را بزن و بعداً ثبتش کن.\n\n"
                 "<i>بعد از ثبت، تغییر شماره‌ی حساب فقط با تأیید ادمین انجام می‌شود.</i>",
@@ -280,16 +283,16 @@ async def shb_join_confirm(update: Update, ctx):
     t = cfg["tiers"][j["tier"]]
     text = (
         "✓ <b>مرحله‌ی ۴ از ۴ — تأیید نهایی</b>\n\n"
-        f"▸ سطح: <b>{_e(t['label'])}</b> ({_e(t['range'])})\n"
-        f"▸ حجم معامله: <b>{t['lot']} لات</b>\n"
-        f"▸ تسویه: <b>{_PERIOD_FA[j['period']]}</b>\n"
-        f"▸ درصد سهم: <b>{_pct(_tier_pct(cfg, j['tier'], j['period']))}</b>\n"
-        f"▸ شماره‌ی حساب: <b>{_e(j.get('login') or 'ثبت نشده')}</b>\n\n"
+        f"سطح: <b>{_e(t['label'])}</b> ({_e(t['range'])})\n"
+        f"حجم معامله: <b>{t['lot']} لات</b>\n"
+        f"تسویه: <b>{_PERIOD_FA[j['period']]}</b>\n"
+        f"درصد سهم: <b>{_pct(_tier_pct(cfg, j['tier'], j['period']))}</b>\n"
+        f"شماره‌ی حساب: <b>{_e(j.get('login') or 'ثبت نشده')}</b>\n\n"
         f"{_SEP}\n<b>قوانین</b>\n\n{_rules_text(cfg)}\n\n{_SEP}\n"
         "با زدن دکمه‌ی زیر، قوانین را می‌پذیری: <b>استفاده رایگان است، از سود معامله‌هایت سهم می‌دهی و اگر سودی نکنی، چیزی نمی‌پردازی.</b>"
     )
     await _show(update, text, [[_b("✓ قوانین را می‌پذیرم؛ شروع کن", "sh:ok")],
-                                [_b("‹ تغییر انتخاب‌ها", "sh:join"), _b("✗ انصراف", "sh:cancel")]])
+                                [_b("تغییر انتخاب‌ها", "sh:join"), _b("✗ انصراف", "sh:cancel")]])
 
 
 async def shb_join_do(update: Update, ctx):
@@ -315,27 +318,27 @@ async def shb_account(update: Update, ctx):
     cfg = share_store.get_config()
     st = await asyncio.to_thread(share_state_for_user, uid)
     a, t, v = st["account"], st.get("totals") or {}, st.get("verify") or {}
-    L = ["❖ <b>حساب من</b>", _SEP,
-         f"وضعیت: {'✗ متوقف' if a['status'] == 'suspended' else '✓ فعال'}",
-         f"▸ سطح: <b>{_e(_tier_label(cfg, a['tier']))}</b>",
-         f"▸ حجم معامله: <b>{a['lot']} لات</b>",
-         f"▸ تسویه: <b>{_PERIOD_FA.get(a['period'], '')}</b>",
-         f"▸ درصد سهم: <b>{_pct(a['pct'])}</b>"]
+    L = ["<b>حساب من</b>", _SEP,
+         f"وضعیت: {'متوقف' if a['status'] == 'suspended' else 'فعال'}",
+         f"سطح: <b>{_e(_tier_label(cfg, a['tier']))}</b>",
+         f"حجم معامله: <b>{a['lot']} لات</b>",
+         f"تسویه: <b>{_PERIOD_FA.get(a['period'], '')}</b>",
+         f"درصد سهم: <b>{_pct(a['pct'])}</b>"]
     if a.get("discount_units"):
         L.append(f"   ↳ با {_fmt_price(a['discount_units'])} واحد تخفیف (اعتبار/دعوت)")
     if a.get("loss_carry", 0) > 0:
         L.append(f"   ↳ بعد از جبران ضرر: {_pct(a['pct_reduced'])}")
-    L.append(f"▸ شماره‌ی حساب: <code>{_e(a['login'] or '—')}</code>")
+    L.append(f"شماره‌ی حساب: <code>{_e(a['login'] or '—')}</code>")
     if a.get("trial_days_left", 0) > 0:
-        L.append(f"✦ دوره‌ی رایگان: <b>{a['trial_days_left']} روز</b> دیگر")
+        L.append(f"دوره‌ی رایگان: <b>{a['trial_days_left']} روز</b> دیگر")
     L += [_SEP,
-          f"▸ سود/زیان امروز: <b>{_sgn(float(t.get('today_pnl') or 0))}</b>",
-          f"▸ جمع سود/زیان دوره‌ها: <b>{_sgn(float(t.get('gross_total') or 0))}</b>",
-          f"▸ ضرر جبران‌نشده: <b>{_fmt_price(a.get('loss_carry', 0))}$</b>",
+          f"سود/زیان امروز: <b>{_sgn(float(t.get('today_pnl') or 0))}</b>",
+          f"جمع سود/زیان دوره‌ها: <b>{_sgn(float(t.get('gross_total') or 0))}</b>",
+          f"ضرر جبران‌نشده: <b>{_fmt_price(a.get('loss_carry', 0))}$</b>",
           f"✓ سهم‌های پرداخت‌شده: <b>{_fmt_price(t.get('paid_total', 0))}$</b>",
-          f"▸ مبلغ پرداخت‌نشده: <b>{_fmt_price(t.get('owed_total', 0))}$</b>"]
+          f"مبلغ پرداخت‌نشده: <b>{_fmt_price(t.get('owed_total', 0))}$</b>"]
     if v:
-        L.append(f"▸ امتیاز اعتبار: <b>{v['credit']}/100</b>")
+        L.append(f"امتیاز اعتبار: <b>{v['credit']}/100</b>")
     locks = a.get("locks") or {}
     lk = []
     if locks.get("tier"):
@@ -351,7 +354,7 @@ async def shb_account(update: Update, ctx):
 # سیگنال‌ها
 # ══════════════════════════════════════════════════════════════════════
 def _sig_status(g: dict) -> str:
-    return _res_label(g.get("result")) if g["status"] == "closed" else "باز ●"
+    return _res_label(g.get("result")) if g["status"] == "closed" else "باز"
 
 
 async def shb_signals(update: Update, ctx):
@@ -360,7 +363,7 @@ async def shb_signals(update: Update, ctx):
     uid = update.effective_user.id
     rows_data = await asyncio.to_thread(share_user_signal_rows, uid, 8)
     if not rows_data:
-        await _show(update, "❖ <b>سیگنال‌ها</b>\n\nهنوز سیگنالی منتشر نشده است.\n"
+        await _show(update, "<b>سیگنال‌ها</b>\n\nهنوز سیگنالی منتشر نشده است.\n"
                             "سیگنال جدید به‌محض انتشار همین‌جا برایت می‌آید.", _nav_rows())
         return
     kb = []
@@ -370,12 +373,12 @@ async def shb_signals(update: Update, ctx):
         mark = "✓" if g.get("mark") is True else ("✗" if g.get("mark") is False else "")
         if g["status"] == "open" and g["markable"] and g.get("mark") is None:
             unmarked += 1
-        label = f"#{g['no']} {g['symbol']} {'▲' if buy else '▼'} · {_sig_status(g)} {mark}".strip()
+        label = f"#{g['no']} {g['symbol']} {'BUY' if buy else 'SELL'} · {_sig_status(g)} {mark}".strip()
         kb.append([_b(label, f"sh:sg:{g['id']}")])
-    text = ("❖ <b>سیگنال‌های اخیر</b>\n\nروی هر سیگنال بزن تا جزئیات را ببینی و «گرفتم / نگرفتم» را علامت بزنی.\n"
+    text = ("<b>سیگنال‌های اخیر</b>\n\nروی هر سیگنال بزن تا جزئیات را ببینی و «گرفتم / نگرفتم» را علامت بزنی.\n"
             "سیگنال‌های جدید به‌صورت خودکار همین‌جا برایت می‌آید.")
     if unmarked:
-        text += f"\n\n❖ <b>{unmarked}</b> سیگنال باز هنوز علامت‌گذاری نشده است."
+        text += f"\n\n<b>{unmarked}</b> سیگنال باز هنوز علامت‌گذاری نشده است."
     await _show(update, text, _nav_rows(kb))
 
 
@@ -390,32 +393,32 @@ async def shb_signal_detail(update: Update, ctx, sid: str):
         raise ShareError("این سیگنال پیدا نشد")
     buy = g["direction"] == "buy"
     lot = share_user_lot(acc, cfg)
-    tps = "\n".join(f"▸ TP{i + 1}: <code>{_fmt_price(tp)}</code>" for i, tp in enumerate(g["tps"]))
-    L = [f"{'✦' if g.get('special') else ''} <b>سیگنال {'ویژه ' if g.get('special') else ''}#{g['no']} · {_e(g['symbol'])}</b>",
+    tps = "\n".join(f"★ TP{i + 1}: <code>{_fmt_price(tp)}</code>" for i, tp in enumerate(g["tps"]))
+    L = [f"{'✦ ' if g.get('special') else ''}<b>سیگنال {'ویژه ' if g.get('special') else ''}#{g['no']} · {_e(g['symbol'])}</b>",
          "▲ خرید (BUY)" if buy else "▼ فروش (SELL)", "",
-         f"▸ ورود: <code>{_fmt_price(g['entry'])}</code>",
-         f"▸ حد ضرر: <code>{_fmt_price(g['sl'])}</code>", tps]
+         f"◆ ورود: <code>{_fmt_price(g['entry'])}</code>",
+         f"◇ حد ضرر: <code>{_fmt_price(g['sl'])}</code>", tps]
     if g.get("note"):
-        L.append(f"▸ {_e(g['note'])}")
-    L.append(f"\n لات سطح تو: <b>{lot}</b>")
+        L.append(f"{_e(g['note'])}")
+    L.append(f"\nلات سطح تو: <b>{lot}</b>")
     if g["status"] == "closed":
-        L.append(f"\n نتیجه: <b>{_sig_status(g)}</b>"
+        L.append(f"\nنتیجه: <b>{_sig_status(g)}</b>"
                  + (f" · خروج <code>{_fmt_price(g['exit_price'])}</code>" if g.get("exit_price") is not None else ""))
-        L.append(f"▸ {g.get('pips', 0)} پیپ · {g.get('r_multiple', 0)}R")
-        L.append(f"▸ سود/زیان تو: <b>{_sgn(float(g['my_pnl']))}</b>" if g["taken"] and g.get("my_pnl") is not None
-                 else "▸ این معامله را نگرفته بودی و در محاسبه نمی‌آید.")
+        L.append(f"{g.get('pips', 0)} پیپ · {g.get('r_multiple', 0)}R")
+        L.append(f"سود/زیان تو: <b>{_sgn(float(g['my_pnl']))}</b>" if g["taken"] and g.get("my_pnl") is not None
+                 else "این معامله را نگرفته بودی و در محاسبه نمی‌آید.")
     else:
-        L.append("\n● این سیگنال هنوز باز است.")
+        L.append("\nاین سیگنال هنوز باز است.")
     if g.get("mark") is True:
         L.append("\n✓ علامت زده‌ای: گرفتم")
     elif g.get("mark") is False:
         L.append("\n✗ علامت زده‌ای: نگرفتم")
     kb = []
     if g["markable"]:
-        L.append("\n اگر وارد این معامله شدی، «گرفتم» را بزن. سهم فقط از معامله‌هایی حساب می‌شود که علامت زده‌ای.")
+        L.append("\nاگر وارد این معامله شدی، «گرفتم» را بزن. سهم فقط از معامله‌هایی حساب می‌شود که علامت زده‌ای.")
         kb.append([_b("✓ گرفتم" + (" ✓" if g.get("mark") is True else ""), f"mark:{sid}:1"),
                    _b("✗ نگرفتم" + (" ✓" if g.get("mark") is False else ""), f"mark:{sid}:0")])
-    kb.append([_b("‹ سیگنال‌ها", "sh:sig")])
+    kb.append([_b("سیگنال‌ها", "sh:sig")])
     await _show(update, "\n".join(L), kb)
 
 
@@ -430,22 +433,22 @@ async def shb_invoices(update: Update, ctx):
     invs = await asyncio.to_thread(lambda: share_store.list_invoices({"uid": uid}, limit=20))
     open_ = [i for i in invs if i["status"] in ("unpaid", "submitted")]
     paid = [i for i in invs if i["status"] == "paid"]
-    L = ["❖ <b>صورتحساب‌ها</b>"]
+    L = ["<b>صورتحساب‌ها</b>"]
     kb = []
     if not open_:
         L.append("\n✓ صورتحساب بازی نداری.")
     for i in open_:
         due = _iso_dt(i.get("due_at"))
-        L.append(f"\n{_SEP}\n❖ مبلغ: <b>{_fmt_price(i['amount'])}$</b>\n"
-                 f"▸ مهلت: <b>{due.strftime('%Y-%m-%d %H:%M') if due else '-'}</b>")
+        L.append(f"\n{_SEP}\nمبلغ: <b>{_fmt_price(i['amount'])}$</b>\n"
+                 f"◷ مهلت: <b>{due.strftime('%Y-%m-%d %H:%M') if due else '-'}</b>")
         if i["status"] == "submitted":
-            L.append(f"▸ پرداخت ثبت شد و منتظر تأیید ادمین است.\n<code>{_e(i.get('tx_id'))}</code>")
+            L.append(f"پرداخت ثبت شد و منتظر تأیید ادمین است.\n<code>{_e(i.get('tx_id'))}</code>")
         else:
             if i.get("note"):
-                L.append(f"▲ {_e(i['note'])}")
+                L.append(f"⚑ {_e(i['note'])}")
             kb.append([_b(f"ثبت TXID برای {_fmt_price(i['amount'])}$", f"sh:tx:{i['id']}")])
     if any(i["status"] == "unpaid" for i in open_):
-        L.append(f"\n▲ مبلغ را دقیقاً با همین عدد واریز کن؛ این مبلغ یکتا و مخصوص خودت است.\n\n{cfg.get('pay_info') or ''}")
+        L.append(f"\n⚑ مبلغ را دقیقاً با همین عدد واریز کن؛ این مبلغ یکتا و مخصوص خودت است.\n\n{cfg.get('pay_info') or ''}")
     if paid:
         L.append(f"\n{_SEP}\n✓ پرداخت‌شده‌ها: " + " · ".join(f"{_fmt_price(i['amount'])}$" for i in paid[:6]))
     await _show(update, "\n".join(L), _nav_rows(kb))
@@ -458,7 +461,7 @@ async def shb_tx_prompt(update: Update, ctx, iid: str):
         raise ShareError("این صورتحساب قابل ثبت پرداخت نیست")
     ctx.user_data["sh_await"] = {"kind": "tx", "iid": iid}
     await _show(update,
-                f"❖ <b>ثبت پرداخت {_fmt_price(inv['amount'])}$</b>\n\n"
+                f"<b>ثبت پرداخت {_fmt_price(inv['amount'])}$</b>\n\n"
                 "بعد از واریز، شناسه‌ی تراکنش (TXID) را همین‌جا ارسال کن.",
                 [[_b("✗ انصراف", "sh:cancel")]])
 
@@ -476,13 +479,13 @@ async def shb_verify(update: Update, ctx):
     if v.get("discount"):
         perks.append(f"با امتیاز {v['threshold']} به بالا، {_fmt_price(v['discount'])} واحد از درصد سهمت کم می‌شود")
     perks.append(f"با امتیاز {v['special_min']} به بالا، سیگنال‌های ویژه هم برایت ارسال می‌شود")
-    hist = " · ".join(f"{h['day'][5:]}: " + {"approved": "✓", "rejected": "✗", "suspicious": "▲", "submitted": "▸ "}.get(h["status"], "—")
+    hist = " · ".join(f"{h['day'][5:]}: " + {"approved": "✓", "rejected": "✗", "suspicious": "!", "submitted": "…"}.get(h["status"], "—")
                       for h in v["history"][:5])
-    L = ["❖ <b>تأیید روزانه‌ی حساب</b>",
+    L = ["<b>تأیید روزانه‌ی حساب</b>",
          f"امتیاز اعتبار تو: <b>{v['credit']}/100</b>", _SEP,
-         f"▸ کد امروز: <code>{td['code']}</code>",
-         f"▸ وضعیت امروز: <b>{_VERIFY_FA.get(td['status'], '')}</b>",
-         f"▸ حساب ثبت‌شده: <code>{_e(td['login'] or '—')}</code>", "",
+         f"کد امروز: <code>{td['code']}</code>",
+         f"وضعیت امروز: <b>{_VERIFY_FA.get(td['status'], '')}</b>",
+         f"حساب ثبت‌شده: <code>{_e(td['login'] or '—')}</code>", "",
          "<b>چطور تأیید بگیرم؟</b>",
          "۱. مستقیم از داخل تلگرام یک ویدیوی کوتاه ضبط کن (ویدیوی فوروارد‌شده قبول نیست).",
          "۲. در ویدیو، تاریخچه‌ی معامله‌های امروزت، شماره‌ی حسابت و کد بالا را نشان بده.",
@@ -505,13 +508,13 @@ async def shb_referral(update: Update, ctx):
     r = await asyncio.to_thread(referral_state_for_user, uid)
     if not r or not r.get("code"):
         raise ShareError("کد دعوت هنوز ساخته نشده؛ چند لحظه‌ی دیگر دوباره تلاش کن")
-    L = ["❖ <b>دعوت از دوستان</b>", "",
+    L = ["<b>دعوت از دوستان</b>", "",
          f"برای هر دوستِ فعال، هر دوی شما <b>{_fmt_price(r['discount_for_each'])} واحد</b> تخفیف روی درصد سهم می‌گیرید "
          f"(حداکثر {_fmt_price(r['cap'])} واحد).", _SEP,
-         f"▸ کد دعوت تو: <code>{r['code']}</code>",
-         f"▸ لینک دعوت:\n<code>{r['link']}</code>", "",
-         f"▸ دعوت‌شده‌ها: <b>{r['invited_count']}</b> · فعال: <b>{r['active_count']}</b>",
-         f"✦ تخفیف فعلی تو: <b>{_fmt_price(r.get('discount_for_me') or 0)} واحد</b>"]
+         f"کد دعوت تو: <code>{r['code']}</code>",
+         f"لینک دعوت:\n<code>{r['link']}</code>", "",
+         f"دعوت‌شده‌ها: <b>{r['invited_count']}</b> · فعال: <b>{r['active_count']}</b>",
+         f"تخفیف فعلی تو: <b>{_fmt_price(r.get('discount_for_me') or 0)} واحد</b>"]
     if r.get("i_was_invited"):
         L.append(f"چون با دعوت دوستت آمده‌ای، {_fmt_price(r.get('my_ref_discount') or 0)} واحد تخفیف هم داری.")
     await _show(update, "\n".join(L), _nav_rows([[_b("دریافت کارت دعوت", "sh:card")]]))
@@ -530,16 +533,16 @@ async def shb_history(update: Update, ctx):
     uid = update.effective_user.id
     periods = await asyncio.to_thread(share_store.list_periods, uid, 8)
     if not periods:
-        await _show(update, "❖ <b>سابقه‌ی تسویه‌ها</b>\n\nهنوز تسویه‌ای انجام نشده است.", _nav_rows())
+        await _show(update, "<b>سابقه‌ی تسویه‌ها</b>\n\nهنوز تسویه‌ای انجام نشده است.", _nav_rows())
         return
-    L = ["❖ <b>سابقه‌ی تسویه‌ها</b>"]
+    L = ["<b>سابقه‌ی تسویه‌ها</b>"]
     for p in periods:
         span = p["period_start"] if p["period_start"] == p["period_end"] else f"{p['period_start']} تا {p['period_end']}"
         gross = float(p.get("gross") or 0)
         if p.get("waived"):
-            note = "✦ دوره‌ی رایگان"
+            note = "دوره‌ی رایگان"
         elif float(p.get("fee") or 0) > 0:
-            note = f"❖ سهم: {_fmt_price(p['fee'])}$ ({_pct(p.get('pct'))})"
+            note = f"سهم: {_fmt_price(p['fee'])}$ ({_pct(p.get('pct'))})"
         else:
             note = "بدون سهم"
         L.append(f"\n{_SEP}\n {span}\n{p.get('trades', 0)} معامله · سود/زیان: <b>{_sgn(gross)}</b>\n{note}"
@@ -549,21 +552,21 @@ async def shb_history(update: Update, ctx):
 
 async def shb_record(update: Update, ctx):
     rec = await asyncio.to_thread(public_record, 6)
-    L = ["❖ <b>کارنامه‌ی شفاف</b> (با ضررها)"]
+    L = ["<b>کارنامه‌ی شفاف</b> (با ضررها)"]
     for m in rec["months"]:
         if not m["signals"]:
             continue
-        L.append(f"\n{_SEP}\n❖ <b>{m['month']}</b>\n"
-                 f"▸ {m['signals']} سیگنال · ✓ {m['wins']} · ✗ {m['losses']} · ● {m['be']}\n"
-                 f"▸ نرخ برد: {m['win_rate']}٪ ·  {m['pips']} پیپ · {m['r_total']}R")
+        L.append(f"\n{_SEP}\n<b>{m['month']}</b>\n"
+                 f"{m['signals']} سیگنال · ✓ {m['wins']} · ✗ {m['losses']} · سربه‌سر {m['be']}\n"
+                 f"نرخ برد: {m['win_rate']}٪ ·  {m['pips']} پیپ · {m['r_total']}R")
     if rec["recent"]:
         L.append(f"\n{_SEP}\n<b>آخرین نتیجه‌ها</b>")
         for s in rec["recent"][:6]:
-            L.append(f"#{s['no']} {_e(s['symbol'])} {'▲' if s['direction'] == 'buy' else '▼'} → "
+            L.append(f"#{s['no']} {_e(s['symbol'])} {'BUY' if s['direction'] == 'buy' else 'SELL'} → "
                      f"{_res_label(s['result'])} · {s.get('pips', 0)} پیپ")
     if len(L) == 1:
         L.append("\nهنوز سیگنال بسته‌شده‌ای برای نمایش نیست.")
-    L.append("\n▲ معامله در بازارهای مالی همیشه ریسک دارد.")
+    L.append("\n⚑ معامله در بازارهای مالی همیشه ریسک دارد.")
     await _show(update, "\n".join(L), _nav_rows())
 
 
@@ -577,10 +580,10 @@ async def shb_settings(update: Update, ctx):
     cfg, acc = await _load(uid)
     a = share_account_view(acc, cfg)
     locks = a["locks"]
-    L = ["❖ <b>تنظیمات حساب</b>", "",
-         f"▸ سطح: <b>{_e(_tier_label(cfg, a['tier']))}</b>" + (f" (قفل) {locks['tier']} روز دیگر" if locks["tier"] else ""),
-         f"▸ زمان تسویه: <b>{_PERIOD_FA[a['period']]}</b>" + (f" (قفل) {locks['period']} روز دیگر" if locks["period"] else ""),
-         f"▸ شماره‌ی حساب: <code>{_e(a['login'] or '—')}</code>"]
+    L = ["<b>تنظیمات حساب</b>", "",
+         f"سطح: <b>{_e(_tier_label(cfg, a['tier']))}</b>" + (f" (قفل) {locks['tier']} روز دیگر" if locks["tier"] else ""),
+         f"زمان تسویه: <b>{_PERIOD_FA[a['period']]}</b>" + (f" (قفل) {locks['period']} روز دیگر" if locks["period"] else ""),
+         f"شماره‌ی حساب: <code>{_e(a['login'] or '—')}</code>"]
     kb = [[_b("تغییر سطح" + (" (قفل)" if locks["tier"] else ""), "sh:chtier"),
            _b("تغییر زمان تسویه" + (" (قفل)" if locks["period"] else ""), "sh:chper")],
           [_b("درخواست تغییر شماره‌ی حساب", "sh:lg")],
@@ -595,10 +598,10 @@ async def shb_change_tier_menu(update: Update, ctx):
     left = share_lock_left(acc, "tier_changed_at", int(cfg.get("tier_lock_days", 30)))
     if left:
         raise ShareError(f"تغییر سطح هر {cfg.get('tier_lock_days', 30)} روز یک‌بار ممکن است ({left} روز دیگر)")
-    kb = [[_b(f"{_TIER_ICON.get(k, '◇')} {t['label']} · {t['range']} · {_pct(_tier_pct(cfg, k, acc['period']))}", f"sh:st:{k}")]
+    kb = [[_b(f"{t['label']} · {t['range']} · {_pct(_tier_pct(cfg, k, acc['period']))}", f"sh:st:{k}")]
           for k, t in cfg["tiers"].items()]
-    kb.append([_b("‹ بازگشت", "sh:set")])
-    await _show(update, "❖ <b>سطح جدید حساب را انتخاب کن</b>\n\n"
+    kb.append([_b("بازگشت", "sh:set")])
+    await _show(update, "<b>سطح جدید حساب را انتخاب کن</b>\n\n"
                         f"<i>بعد از تغییر، تا {cfg.get('tier_lock_days', 30)} روز نمی‌توانی دوباره عوضش کنی.</i>", kb)
 
 
@@ -611,8 +614,8 @@ async def shb_change_period_menu(update: Update, ctx):
         raise ShareError(f"تغییر زمان تسویه هر {cfg.get('period_lock_days', 7)} روز یک‌بار ممکن است ({left} روز دیگر)")
     kb = [[_b(f"روزانه · {_pct(_tier_pct(cfg, acc['tier'], 'daily'))}", "sh:sp:daily")],
           [_b(f"هفتگی · {_pct(_tier_pct(cfg, acc['tier'], 'weekly'))}", "sh:sp:weekly")],
-          [_b("‹ بازگشت", "sh:set")]]
-    await _show(update, "❖ <b>زمان جدید تسویه را انتخاب کن</b>", kb)
+          [_b("بازگشت", "sh:set")]]
+    await _show(update, "<b>زمان جدید تسویه را انتخاب کن</b>", kb)
 
 
 async def shb_apply_setting(update: Update, ctx, field: str, value: str):
@@ -627,21 +630,21 @@ async def shb_login_prompt(update: Update, ctx):
     if not acc:
         raise ShareError("شراکت فعالی نداری")
     ctx.user_data["sh_await"] = {"kind": "login_req"}
-    await _show(update, f"❖ <b>درخواست تغییر شماره‌ی حساب</b>\n\nشماره‌ی فعلی: <code>{_e(acc.get('login') or '—')}</code>\n"
+    await _show(update, f"<b>درخواست تغییر شماره‌ی حساب</b>\n\nشماره‌ی فعلی: <code>{_e(acc.get('login') or '—')}</code>\n"
                         "شماره‌ی حساب جدید را بنویس و ارسال کن. بعد از تأیید ادمین اعمال می‌شود.",
                 [[_b("✗ انصراف", "sh:cancel")]])
 
 
 async def shb_leave_ask(update: Update, ctx):
-    await _show(update, "❖ <b>خروج از شراکت در سود</b>\n\n"
+    await _show(update, "<b>خروج از شراکت در سود</b>\n\n"
                         "با خروج، دسترسی VIP‌ات قطع می‌شود. اگر صورتحساب پرداخت‌نشده‌ای داشته باشی، ابتدا باید آن را پرداخت کنی.\n\nمطمئنی؟",
-                [[_b("✓ بله، خارج شو", "sh:leave2")], [_b("‹ نه، برگرد", "sh:set")]])
+                [[_b("✓ بله، خارج شو", "sh:leave2")], [_b("نه، برگرد", "sh:set")]])
 
 
 async def shb_leave_do(update: Update, ctx):
     await asyncio.to_thread(share_leave, update.effective_user.id)
     await _show(update, "از شراکت در سود خارج شدی. هر وقت خواستی می‌توانی دوباره عضو شوی.",
-                [[_b("✦ منوی اصلی", "home")]])
+                [[_b("منوی اصلی", "home")]])
 
 
 # ══════════════════════════════════════════════════════════════════════
@@ -649,21 +652,27 @@ async def shb_leave_do(update: Update, ctx):
 # ══════════════════════════════════════════════════════════════════════
 async def shb_help(update: Update, ctx):
     cfg = share_store.get_config()
-    text = ("❖ <b>راهنمای ربات</b>\n\n"
-            "❖ <b>شراکت در سود</b>\n"
-            "✦ از «شراکت در سود» شروع کن و سطح حساب و زمان تسویه را انتخاب کن.\n"
-            "✦ لینک کانال VIP را می‌گیری و سیگنال‌ها داخل همین چت ارسال می‌شود.\n"
-            "✦ هر معامله‌ای را که وارد شدی، با «گرفتم» ثبت کن.\n"
-            "✦ آخر هر دوره فقط از سود سهم پرداخت می‌کنی؛ بدون سود، پرداختی نداری.\n"
-            "✦ با «تأیید روزانه» و ارسال ویدیو، امتیاز اعتبار می‌گیری و به تخفیف و سیگنال ویژه می‌رسی.\n"
-            "✦ با دعوت دوستان، هر دوی شما تخفیف می‌گیرید.\n")
+    text = ("<b>راهنمای ربات</b>\n\n"
+            "این ربات سیگنال‌های طلا را سریع و بدون تأخیر برایت ارسال می‌کند. برای شروع، از منوی «شراکت در سود» استفاده کن.\n\n"
+            "<b>شراکت در سود (رایگان)</b>\n"
+            "۱. سطح حساب و زمان تسویه را انتخاب کن.\n"
+            "۲. سیگنال‌ها داخل همین چت می‌آید. هر معامله‌ای را که وارد شدی، با «گرفتم» ثبت کن.\n"
+            "۳. آخر هر دوره فقط از سود معامله‌هایت سهم پرداخت می‌کنی. دوره‌ی زیان‌ده یعنی پرداخت صفر.\n\n"
+            "<b>امتیاز اعتبار</b>\n"
+            "هر روز یک ویدیوی کوتاه از حسابت بفرست تا امتیاز اعتبارت بالا برود. امتیاز بالا یعنی تخفیف روی درصد سهم و دسترسی به سیگنال‌های ویژه.\n\n"
+            "<b>دعوت دوستان</b>\n"
+            "با دعوت هر دوست فعال، هر دوی شما تخفیف می‌گیرید.\n")
     if cfg.get("sub_enabled"):
-        text += ("\n❖ <b>اشتراکی</b>\n"
-                 "از «داشبورد VIP» پلن را انتخاب کن، مبلغ را به آدرس USDT واریز کن و رسید را آپلود کن؛ بعد از تأیید، اشتراکت فعال می‌شود.\n")
-    text += ("\n❖ <b>دستورها</b>\n"
-             "/menu منوی شراکت · /account حساب من · /signals سیگنال‌ها\n"
-             "/invoices صورتحساب‌ها · /verify تأیید روزانه · /invite دعوت دوستان")
-    await _show(update, text, [[_b("❖ منوی شراکت", "sh:menu")], [_b("✦ منوی اصلی", "home")]])
+        text += ("\n<b>اشتراک ثابت</b>\n"
+                 "از «داشبورد VIP» پلن را انتخاب کن، مبلغ را به آدرس USDT واریز کن و رسید را ثبت کن. بعد از تأیید، اشتراکت فعال می‌شود.\n")
+    text += ("\n<b>دستورها</b>\n"
+             "/menu — منوی شراکت در سود\n"
+             "/account — وضعیت حساب\n"
+             "/signals — سیگنال‌ها\n"
+             "/invoices — صورتحساب‌ها\n"
+             "/verify — تأیید روزانه\n"
+             "/invite — دعوت دوستان")
+    await _show(update, text, [[_b("منوی شراکت", "sh:menu")], [_b("منوی اصلی", "home")]])
 
 
 # ══════════════════════════════════════════════════════════════════════
@@ -802,7 +811,7 @@ async def shb_handle_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> boo
             await msg.reply_text("✓ درخواستت ثبت شد و بعد از تأیید ادمین اعمال می‌شود.",
                                  reply_markup=InlineKeyboardMarkup(_nav_rows()))
             u = await asyncio.to_thread(storage.get_user, uid) or {}
-            await _notify_admins_text(ctx.bot, f"▸ درخواست تغییر شماره‌ی حساب\n {_e(_tg_name(u))} (<code>{uid}</code>)\n"
+            await _notify_admins_text(ctx.bot, f"درخواست تغییر شماره‌ی حساب\n {_e(_tg_name(u))} (<code>{uid}</code>)\n"
                                                f"از <code>{_e(req['current_login'] or '-')}</code> به <code>{_e(req['requested_login'])}</code>\n"
                                                "بررسی: پنل ادمین ← شراکت در سود.")
             return True
@@ -812,8 +821,8 @@ async def shb_handle_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> boo
             await msg.reply_text("✓ پرداختت ثبت شد؛ منتظر تأیید ادمین باش.",
                                  reply_markup=InlineKeyboardMarkup(_nav_rows([[_b("صورتحساب‌ها", "sh:inv")]])))
             u = await asyncio.to_thread(storage.get_user, uid) or {}
-            await _notify_admins_text(ctx.bot, f"▸ پرداخت سهم ثبت شد\n {_e(_tg_name(u))} (<code>{uid}</code>)\n"
-                                               f"❖ {inv['amount']}$\n<code>{_e(inv['tx_id'])}</code>")
+            await _notify_admins_text(ctx.bot, f"پرداخت سهم ثبت شد\n {_e(_tg_name(u))} (<code>{uid}</code>)\n"
+                                               f"{inv['amount']}$\n<code>{_e(inv['tx_id'])}</code>")
             return True
     except ShareError as ex:
         await msg.reply_text(f"✗ {_e(str(ex))}", parse_mode=ParseMode.HTML, reply_markup=InlineKeyboardMarkup(cancel_kb))
