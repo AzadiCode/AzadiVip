@@ -1929,7 +1929,7 @@ body {
       <div id="promo-banner-slot"></div>
       <div class="hero-card" id="hero-card">
         <div id="hero-content">
-          <div class="loader" style="padding:40px"><div class="spinner"></div><span>در حال بارگزاری...</span></div>
+          <div class="loader" style="padding:40px"><div class="spinner"></div><span>در حال بارگذاری...</span></div>
         </div>
       </div>
 
@@ -1966,6 +1966,24 @@ body {
       
       <div class="section-card">
         <div class="section-title"><svg><use href="#i-sparkles"/></svg>چرا Azadi VIP؟</div>
+        <div class="feature-pair">
+          <div class="feature-card new" onclick="go('share')">
+            <span class="new-tag">جدید</span>
+            <div class="feature-icon gold"><svg><use href="#i-gift"/></svg></div>
+            <div class="feature-text">
+              <div class="feature-title">شروع بدون هزینه</div>
+              <div class="feature-desc">بدون خرید اشتراک شروع کنید. سیگنال‌ها رایگان است و فقط از سود، سهم می‌دهید.</div>
+            </div>
+          </div>
+          <div class="feature-card new" onclick="go('share')">
+            <span class="new-tag">جدید</span>
+            <div class="feature-icon gold"><svg><use href="#i-shield"/></svg></div>
+            <div class="feature-text">
+              <div class="feature-title">ضرر کردید؟ سهمی نمی‌دهید</div>
+              <div class="feature-desc">اگر دوره‌ای با ضرر تمام شود، پولی پرداخت نمی‌کنید و ضرر در دوره‌ی بعد جبران می‌شود.</div>
+            </div>
+          </div>
+        </div>
         <div class="feature-grid">
           <div class="feature-card">
             <div class="feature-icon gold"><svg><use href="#i-trending"/></svg></div>
@@ -2024,7 +2042,7 @@ body {
       </div>
     </div>
     <div class="content" id="subscribe-content">
-      <div class="loader"><div class="spinner"></div><span>در حال بارگزاری پلن‌ها...</span></div>
+      <div class="loader"><div class="spinner"></div><span>در حال بارگذاری پلن‌ها...</span></div>
     </div>
   </div>
   
@@ -2041,7 +2059,7 @@ body {
       <div class="journal-week-switcher" id="journal-week-switcher"></div>
       <div id="journal-summary"></div>
       <div class="journal-days" id="journal-days">
-        <div class="loader"><div class="spinner"></div><span>در حال بارگزاری...</span></div>
+        <div class="loader"><div class="spinner"></div><span>در حال بارگذاری...</span></div>
       </div>
       <div class="hint" style="margin-top:2px">
         <svg><use href="#i-alert"/></svg>
@@ -2060,7 +2078,7 @@ body {
       </div>
     </div>
     <div class="content" id="profile-content">
-      <div class="loader"><div class="spinner"></div><span>در حال بارگزاری...</span></div>
+      <div class="loader"><div class="spinner"></div><span>در حال بارگذاری...</span></div>
     </div>
   </div>
   
@@ -2074,7 +2092,7 @@ body {
       </div>
     </div>
     <div class="content" id="history-content">
-      <div class="loader"><div class="spinner"></div><span>در حال بارگزاری...</span></div>
+      <div class="loader"><div class="spinner"></div><span>در حال بارگذاری...</span></div>
     </div>
   </div>
   
@@ -2085,11 +2103,11 @@ body {
       <div class="topbar-logo"><svg><use href="#i-crown"/></svg></div>
       <div>
         <div class="topbar-title">مسیر سهم از سود</div>
-        <div class="topbar-subtitle">سیگنال رایگان؛ فقط از سود سهم می‌دهی</div>
+        <div class="topbar-subtitle">سیگنال رایگان؛ فقط از سود سهم بدهید</div>
       </div>
     </div>
     <div class="content" id="share-content">
-      <div class="loader"><div class="spinner"></div><span>در حال بارگزاری...</span></div>
+      <div class="loader"><div class="spinner"></div><span>در حال بارگذاری...</span></div>
     </div>
   </div>
 
@@ -2103,7 +2121,7 @@ body {
       </div>
     </div>
     <div class="content" id="admin-content">
-      <div class="loader"><div class="spinner"></div><span>در حال بارگزاری...</span></div>
+      <div class="loader"><div class="spinner"></div><span>در حال بارگذاری...</span></div>
     </div>
   </div>
   
@@ -2710,10 +2728,9 @@ async function loadHome() {
         <div class="hero-header-enhanced">
           <div>
             <div class="hero-title-enhanced">اشتراک VIP فعال</div>
-            <div class="hero-subtitle-enhanced">شما عضو خانواده حرفه‌ای Azadi هستید</div>
-            <div class="plan-info">
-              <svg><use href="#i-diamond"/></svg>
-              <span>پلن: <strong>${planNames[data.plan] || 'VIP'}</strong></span>
+            <div class="hero-meta">
+              <span class="hero-subtitle-enhanced">عضو خانواده‌ی Azadi هستید</span>
+              <span class="plan-info"><svg><use href="#i-diamond"/></svg><span>پلن <strong>${planNames[data.plan] || 'VIP'}</strong></span></span>
             </div>
           </div>
           <div class="vip-badge-enhanced"><svg><use href="#i-crown"/></svg><span>VIP</span></div>
@@ -2823,7 +2840,7 @@ async function loadHome() {
       }
     }
   } catch (err) {
-    toast('خطا در بارگزاری اطلاعات: ' + err.message, 'error');
+    toast('خطا در بارگذاری اطلاعات: ' + err.message, 'error');
   }
 }
 
@@ -3109,7 +3126,7 @@ async function loadArchive() {
   const wrap = document.getElementById('journal-days');
   const switcher = document.getElementById('journal-week-switcher');
   const summary = document.getElementById('journal-summary');
-  wrap.innerHTML = '<div class="loader"><div class="spinner"></div><span>در حال بارگزاری...</span></div>';
+  wrap.innerHTML = '<div class="loader"><div class="spinner"></div><span>در حال بارگذاری...</span></div>';
   switcher.innerHTML = '';
   summary.innerHTML = '';
   api('/api/archive/seen', { method: 'POST' }).catch(() => {});
@@ -3136,7 +3153,7 @@ async function renderArchiveWeek() {
   const thisMonday = isoDate(mondayOf(new Date()));
   archiveWeekIsCurrent = weekStart === thisMonday;
   switcher.innerHTML = renderWeekSwitcherHtml(weekStart, archiveWeekIsCurrent);
-  wrap.innerHTML = '<div class="loader"><div class="spinner"></div><span>در حال بارگزاری...</span></div>';
+  wrap.innerHTML = '<div class="loader"><div class="spinner"></div><span>در حال بارگذاری...</span></div>';
   try {
     const data = await api('/api/archive/week/' + weekStart);
     const trades = data.trades || [];
@@ -3748,7 +3765,7 @@ async function loadAdmin() {
             <label class="form-label" style="margin:0">انتخاب کاربران:</label>
             <button class="btn btn-ghost" style="padding:4px 8px;font-size:10px" onclick="toggleAllPushUsers()">انتخاب همه</button>
           </div>
-          <div class="push-users-selector" id="push-users-list"><div class="loader"><div class="spinner"></div>در حال بارگزاری...</div></div>
+          <div class="push-users-selector" id="push-users-list"><div class="loader"><div class="spinner"></div>در حال بارگذاری...</div></div>
         </div>
         <div class="push-form-group">
           <label class="form-label">عنوان اعلان (اختیاری)</label>
@@ -3818,7 +3835,7 @@ async function loadAdmin() {
           <div class="hint"><svg><use href="#i-alert"/></svg>هر تاریخی که انتخاب کنید، به‌صورت خودکار به دوشنبه‌ی همان هفته گرد می‌شود</div>
         </div>
         <div class="journal-tabs" id="admin-archive-tabs"></div>
-        <div id="admin-archive-list"><div class="loader"><div class="spinner"></div><span>در حال بارگزاری...</span></div></div>
+        <div id="admin-archive-list"><div class="loader"><div class="spinner"></div><span>در حال بارگذاری...</span></div></div>
         <button class="btn btn-primary btn-full" style="margin-top:10px" onclick="openTradeForm()"><svg><use href="#i-check"/></svg>افزودن معامله</button>
       </div>
 
@@ -3827,7 +3844,7 @@ async function loadAdmin() {
           <div class="admin-title"><svg><use href="#i-external"/></svg>بازدیدکنندگان برآیند</div>
           <button class="icon-btn" onclick="loadAdminArchiveViews()" title="بروزرسانی"><svg><use href="#i-zap"/></svg></button>
         </div>
-        <div id="admin-archive-views-list"><div class="loader"><div class="spinner"></div><span>در حال بارگزاری...</span></div></div>
+        <div id="admin-archive-views-list"><div class="loader"><div class="spinner"></div><span>در حال بارگذاری...</span></div></div>
       </div>
       <div class="subs-mini" id="subs-mini">
         <div class="subs-mini-head"><span>اشتراک‌های فعال</span><span id="subs-mini-count"></span></div>
@@ -3889,7 +3906,7 @@ async function loadActiveSubscribers() {
       </div>`;
     }).join('');
   } catch (err) {
-    list.innerHTML = '<div class="subs-mini-row" style="color:var(--text-muted)">خطا در بارگزاری</div>';
+    list.innerHTML = '<div class="subs-mini-row" style="color:var(--text-muted)">خطا در بارگذاری</div>';
   }
 }
 
@@ -3922,7 +3939,7 @@ function adminArchiveDateChanged() {
 async function loadAdminArchiveWeek() {
   const list = document.getElementById('admin-archive-list');
   if (!list) return;
-  list.innerHTML = '<div class="loader"><div class="spinner"></div><span>در حال بارگزاری...</span></div>';
+  list.innerHTML = '<div class="loader"><div class="spinner"></div><span>در حال بارگذاری...</span></div>';
   try {
     const data = await api('/api/archive/week/' + adminArchiveWeek);
     adminArchiveTrades = data.trades || [];
@@ -3999,7 +4016,7 @@ function timeAgo(iso) {
 async function loadAdminArchiveViews() {
   const list = document.getElementById('admin-archive-views-list');
   if (!list) return;
-  list.innerHTML = '<div class="loader"><div class="spinner"></div><span>در حال بارگزاری...</span></div>';
+  list.innerHTML = '<div class="loader"><div class="spinner"></div><span>در حال بارگذاری...</span></div>';
   try {
     const data = await api('/api/admin/archive/views');
     const users = data.users || [];
@@ -4232,7 +4249,7 @@ function selectPushTarget(target, btnEl) {
 async function loadPushUsers() {
   const list = document.getElementById('push-users-list');
   if (!list) return;
-  list.innerHTML = '<div class="loader"><div class="spinner"></div>در حال بارگزاری...</div>';
+  list.innerHTML = '<div class="loader"><div class="spinner"></div>در حال بارگذاری...</div>';
   try {
     const data = await api('/api/admin/users/list');
     if (!data.users || data.users.length === 0) {
@@ -5103,7 +5120,7 @@ function renderShare() {
   if (!s) return;
   if (!s.account) {
     if (!s.enabled) {
-      box.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><svg><use href="#i-alert"/></svg></div><div class="empty-state-title">مسیر سهم از سود فعلاً غیرفعال است</div></div>`;
+      box.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><svg><use href="#i-alert"/></svg></div><div class="empty-state-title">مسیر «سهم از سود» فعلاً غیرفعال است</div></div>`;
       return;
     }
     return renderShareJoin(box, s);
@@ -5121,48 +5138,52 @@ function renderShareJoin(box, s) {
     <button class="sh-tier ${shareSel.tier === k ? 'active' : ''}" onclick="shPickTier('${k}')">
       <b>${escapeHtml(t.label)}</b><small>${escapeHtml(t.range)}</small>
       <div class="sh-pct">${shPct(c, k, shareSel.period)}%</div>
-      <small>لات ${t.lot}</small>
+      <small>${t.lot} لات</small>
     </button>`).join('');
+  const unmarked = c.unmarked_counts_as_taken
+    ? 'معاملاتی که علامت نزنید، «گرفته‌شده» حساب می‌شود.'
+    : 'معاملاتی که علامت نزنید، در محاسبه نمی‌آید.';
   box.innerHTML = `
     <div class="sh-hero">
-      <h2>بدون پرداخت اولیه، فقط از سود</h2>
-      <p>سیگنال‌های VIP را بدون هزینه‌ی اشتراک می‌گیری. هر معامله‌ای را که وارد شدی «گرفتم» می‌زنی و در پایان هر دوره، درصدی از <b>سود خالص</b> را به‌عنوان سهم می‌پردازی. اگر ضرر کنی، چیزی پرداخت نمی‌کنی.</p>
+      <h2>بدون هزینه‌ی اولیه شروع کنید</h2>
+      <p>سیگنال‌های VIP را رایگان دریافت می‌کنید. هر معامله‌ای را که وارد شدید «گرفتم» بزنید و در پایان هر دوره، درصدی از <b>سود خالص</b> را به‌عنوان سهم بپردازید. اگر دوره با ضرر تمام شود، چیزی پرداخت نمی‌کنید.</p>
+      <div class="sh-pills"><span>بدون هزینه‌ی اولیه</span><span>سهم فقط از سود</span><span>ضرر یعنی پرداخت صفر</span></div>
     </div>
-    <div class="section-card">
+    <div class="section-card sh-sec">
       <div class="section-title"><svg><use href="#i-target"/></svg>سطح حساب</div>
       <div class="sh-grid3">${tiers}</div>
-      <div class="hint"><svg><use href="#i-alert"/></svg>سطح را بر اساس موجودی واقعی حسابت انتخاب کن؛ لات و درصد سهم از آن می‌آید.</div>
+      <div class="hint"><svg><use href="#i-alert"/></svg>سطح را بر اساس موجودی واقعی حساب‌تان انتخاب کنید؛ حجم معامله (لات) و درصد سهم از روی آن تعیین می‌شود.</div>
     </div>
-    <div class="section-card">
+    <div class="section-card sh-sec">
       <div class="section-title"><svg><use href="#i-history"/></svg>دوره‌ی تسویه</div>
       <div class="sh-seg">
         <button class="${shareSel.period === 'daily' ? 'active' : ''}" onclick="shPickPeriod('daily')">روزانه</button>
         <button class="${shareSel.period === 'weekly' ? 'active' : ''}" onclick="shPickPeriod('weekly')">هفتگی</button>
       </div>
-      <div class="hint"><svg><use href="#i-alert"/></svg>تسویه‌ی هفتگی از دوشنبه تا یکشنبه است و درصد آن ${c.period_mult.weekly}× تسویه‌ی روزانه محاسبه می‌شود.</div>
+      <div class="hint"><svg><use href="#i-alert"/></svg>تسویه‌ی هفتگی از دوشنبه تا یکشنبه است. درصدِ نمایش‌داده‌شده برای هر سطح، مطابق دوره‌ی انتخابی شماست.</div>
       <div class="form-group" style="margin-top:12px">
-        <label class="form-label">شماره‌ی حساب معاملاتی (اختیاری · بعد از ثبت قفل می‌شود)</label>
+        <label class="form-label">شماره‌ی حساب معاملاتی (اختیاری)</label>
         <input class="form-control" id="sh-login" dir="ltr" maxlength="40" placeholder="مثلاً 12345678">
+        <div class="hint"><svg><use href="#i-alert"/></svg>پس از ثبت، تغییر شماره‌ی حساب فقط با تأیید ادمین ممکن است.</div>
       </div>
     </div>
-    <div class="section-card">
-      <div class="section-title"><svg><use href="#i-shield"/></svg>قوانین شفاف</div>
+    <div class="section-card sh-sec">
+      <div class="section-title"><svg><use href="#i-shield"/></svg>شرایط و قوانین</div>
       <ul class="sh-rules">
-        <li><b>${c.trial_days} روز اول رایگان</b> است؛ در این روزها هیچ سهمی پرداخت نمی‌شود.</li>
-        <li>فقط معاملاتی که «گرفتم» می‌زنی، با <b>لات سطح خودت</b> حساب می‌شود${c.unmarked_counts_as_taken ? ' (علامت‌نخورده = گرفته)' : ' (علامت‌نخورده = نگرفته)'}.</li>
-        <li>دوره‌ی منفی: سهمی نمی‌دهی و ضرر به «کیف ضرر» می‌رود؛ از سود دوره‌ی بعد اول ضرر کم می‌شود و روی باقی‌مانده، درصد کاهش‌یافته (${c.loss_pct_reduction} واحد کمتر، حداقل ${c.min_pct}%) اعمال می‌شود.</li>
-        <li>کیف ضرر بعد از ${c.loss_expire_days} روز منقضی می‌شود.</li>
-        <li>صورتحساب‌های زیر ${c.min_invoice}$ به دوره‌ی بعد منتقل می‌شوند. مهلت پرداخت هر صورتحساب ${c.due_hours} ساعت است؛ عدم پرداخت = توقف دسترسی.</li>
-        <li>تغییر سطح هر ${c.tier_lock_days} روز، دوره‌ی تسویه هر ${c.period_lock_days} روز و تغییر مسیر هر ${c.track_lock_days} روز یک‌بار ممکن است.</li>
-        <li><b>شماره‌ی حساب بعد از ثبت قفل می‌شود؛</b> تغییر فقط با درخواست و تأیید ادمین.</li>
+        <li><span><b>${c.trial_days} روز اول رایگان است</b> و در این مدت هیچ سهمی پرداخت نمی‌شود.</span></li>
+        <li><span>فقط معاملاتی که «گرفتم» می‌زنید و با <b>لات سطح خودتان</b> حساب می‌شود. ${unmarked}</span></li>
+        <li><span>اگر دوره‌ای با ضرر تمام شود، سهمی نمی‌دهید و ضرر در «کیف ضرر» ذخیره می‌شود. در دوره‌ی بعد، ابتدا ضرر از سود کم می‌شود و روی مابقی، درصدی ${c.loss_pct_reduction} واحد کمتر (حداقل ${c.min_pct}%) محاسبه می‌شود.</span></li>
+        <li><span>ضرر ذخیره‌شده پس از ${c.loss_expire_days} روز منقضی می‌شود.</span></li>
+        <li><span>صورتحساب کمتر از ${c.min_invoice}$ به دوره‌ی بعد منتقل می‌شود. مهلت پرداخت هر صورتحساب ${c.due_hours} ساعت است و در صورت تأخیر، دسترسی شما متوقف می‌شود.</span></li>
+        <li><span>تغییر سطح هر ${c.tier_lock_days} روز، تغییر دوره‌ی تسویه هر ${c.period_lock_days} روز و تغییر مسیر هر ${c.track_lock_days} روز یک‌بار امکان‌پذیر است.</span></li>
       </ul>
-      <label class="push-options" style="margin-top:10px">
+      <label class="push-options" style="margin-top:12px">
         <input type="checkbox" class="push-checkbox" id="sh-accept" />
-        <span class="push-option-label" style="font-size:12px">قانون را می‌پذیرم: <b>رایگان است؛ از سود معاملات سیگنال‌های شما سهم می‌دهم؛ سود نبود، پولی نیست.</b></span>
+        <span class="push-option-label" style="font-size:12px;line-height:1.8">شرایط را می‌پذیرم: <b>استفاده رایگان است، از سود معاملاتم سهم می‌دهم و اگر سودی نباشد، پرداختی ندارم.</b></span>
       </label>
     </div>
     <button class="btn btn-primary btn-full" style="padding:14px" onclick="shJoin(this)"><svg class="icon"><use href="#i-bolt"/></svg>شروع مسیر سهم از سود</button>
-    ${s.sub_enabled ? `<div class="hint" style="justify-content:center;margin-top:10px">ترجیح می‌دهی اشتراک بخری؟ <a href="#" onclick="go('subscribe');return false" style="color:var(--gold)">خرید اشتراک</a></div>` : ''}`;
+    ${s.sub_enabled ? `<div class="hint" style="justify-content:center;margin-top:10px">ترجیح می‌دهید اشتراک بخرید؟ <a href="#" onclick="go('subscribe');return false" style="color:var(--gold)">خرید اشتراک</a></div>` : ''}`;
 }
 
 function shPickTier(t) { shareSel.tier = t; renderShareJoin(document.getElementById('share-content'), shareState); }
@@ -5171,12 +5192,12 @@ function shPickPeriod(p) { shareSel.period = p; renderShareJoin(document.getElem
 function shJoin(btn) {
   shAction(async () => {
     const acc = document.getElementById('sh-accept');
-    if (acc && !acc.checked) { toast('برای شروع، باید قانون ساده را بپذیری', 'error'); return; }
+    if (acc && !acc.checked) { toast('برای شروع، ابتدا شرایط را بپذیرید', 'error'); return; }
     btn.disabled = true;
     try {
       const login = (document.getElementById('sh-login') || {}).value || '';
       shareState = await api('/api/share/join', { method: 'POST', body: { tier: shareSel.tier, period: shareSel.period, login } });
-      toast('عضو شدی! لینک VIP و راهنمای ویدیوی اولیه در پیوی ربات برایت آمد');
+      toast('عضویت انجام شد. لینک VIP و راهنمای ویدیویی در چت ربات برایتان ارسال شد');
       renderShare();
     } finally { btn.disabled = false; }
   });
@@ -5187,68 +5208,71 @@ function renderShareDash(box, s) {
   const unpaid = s.invoices.filter(i => i.status === 'unpaid' || i.status === 'submitted');
   let banner = '';
   if (a.status === 'suspended') {
-    banner = `<div class="sh-banner bad"><svg class="icon"><use href="#i-alert"/></svg><div><b>دسترسی شما متوقف شده است.</b><br>${a.suspended_reason === 'invoice_overdue' ? 'صورتحساب پرداخت‌نشده سررسید شده؛ پس از پرداخت و تأیید، دسترسی فعال می‌شود.' : 'با ادمین در تماس باش.'}</div></div>`;
+    banner = `<div class="sh-banner bad"><svg class="icon"><use href="#i-alert"/></svg><div><b>دسترسی شما متوقف شده است.</b><br>${a.suspended_reason === 'invoice_overdue' ? 'مهلت پرداخت یکی از صورتحساب‌ها گذشته است. پس از پرداخت و تأیید، دسترسی دوباره فعال می‌شود.' : 'برای پیگیری با پشتیبانی در تماس باشید.'}</div></div>`;
   } else if (a.trial_days_left > 0) {
-    banner = `<div class="sh-banner ok"><svg class="icon"><use href="#i-check"/></svg><div><b>دوره‌ی امتحانی فعال است</b> — ${a.trial_days_left} روز دیگر بدون پرداخت.</div></div>`;
+    banner = `<div class="sh-banner ok"><svg class="icon"><use href="#i-check"/></svg><div><b>دوره‌ی آزمایشی فعال است.</b><br>${a.trial_days_left} روز دیگر بدون پرداخت سهم از سیگنال‌ها استفاده می‌کنید.</div></div>`;
   } else if (unpaid.length) {
-    banner = `<div class="sh-banner warn"><svg class="icon"><use href="#i-alert"/></svg><div>${unpaid.length} صورتحساب منتظر پرداخت است. مهلت را از دست نده.</div></div>`;
+    banner = `<div class="sh-banner warn"><svg class="icon"><use href="#i-alert"/></svg><div>${unpaid.length} صورتحساب منتظر پرداخت است. لطفاً پیش از پایان مهلت پرداخت کنید.</div></div>`;
   }
   const tierLabel = (c.tiers[a.tier] || {}).label || a.tier;
   const v = s.verify || null, r = s.referral || null;
-  const vStatus = v ? ({ waiting: 'منتظر ویدیو', submitted: 'در صف بررسی', approved: 'تأیید شده ✅', rejected: 'رد شده', suspicious: 'مشکوک' })[v.today.status] : '';
+  const vStatus = v ? ({ waiting: 'در انتظار ویدیو', submitted: 'در حال بررسی', approved: 'تأیید شد', rejected: 'رد شد', suspicious: 'نیازمند بررسی' })[v.today.status] || '' : '';
+  const perks = [];
+  if (v && v.discount) perks.push(`با امتیاز ${v.threshold} به بالا، ${v.discount} واحد از درصد سهم شما کم می‌شود`);
+  if (v) perks.push(`با امتیاز ${v.special_min} به بالا، به سیگنال‌های ویژه دسترسی پیدا می‌کنید`);
   box.innerHTML = `
     ${banner}
-    <div class="stats-row">
+    <div class="stats-row sh-stats">
       <div class="stat-item"><div class="stat-value">${a.lot}</div><div class="stat-label">لات شما · ${escapeHtml(tierLabel)}</div></div>
-      <div class="stat-item"><div class="stat-value">${a.pct}%</div><div class="stat-label">سهم ${SH_PERIOD[a.period]}${a.discount_units ? ` · تخفیف ${a.discount_units} واحد` : ''}${a.loss_carry > 0 ? ` · پس از جبران: ${a.pct_reduced}%` : ''}</div></div>
-      <div class="stat-item"><div class="stat-value" style="color:${a.loss_carry > 0 ? 'var(--warning)' : 'inherit'}">${shNum(a.loss_carry)}$</div><div class="stat-label">کیف ضرر${a.loss_since ? ' · از ' + shDay(a.loss_since) : ''}</div></div>
-      <div class="stat-item"><div class="stat-value">${shMoney(t.today_pnl)}</div><div class="stat-label">سود/زیان امروز (لات شما)</div></div>
+      <div class="stat-item"><div class="stat-value">${a.pct}%</div><div class="stat-label">سهم ${SH_PERIOD[a.period]}${a.discount_units ? `<br>با ${a.discount_units} واحد تخفیف` : ''}${a.loss_carry > 0 ? `<br>پس از جبران ضرر: ${a.pct_reduced}%` : ''}</div></div>
+      <div class="stat-item"><div class="stat-value" style="color:${a.loss_carry > 0 ? 'var(--warning)' : 'inherit'}">${shNum(a.loss_carry)}$</div><div class="stat-label">کیف ضرر${a.loss_since ? `<br>از ${shDay(a.loss_since)}` : ''}</div></div>
+      <div class="stat-item"><div class="stat-value">${shMoney(t.today_pnl)}</div><div class="stat-label">سود و زیان امروز</div></div>
     </div>
-    ${v ? `<div class="section-card">
-      <div class="section-title"><svg><use href="#i-shield"/></svg>اعتبارسنجی روزانه (امتیاز: ${v.credit}/100)</div>
-      <div class="sh-row"><div>کد تصادفی امروز: <code style="font-size:15px">${v.today.code}</code><div class="sh-muted">${v.today.login ? 'حساب ثبت‌شده: ' + escapeHtml(v.today.login) : 'شماره‌ی حسابت را ثبت نکرده‌ای'}</div></div>
+    ${v ? `<div class="section-card sh-sec">
+      <div class="section-title"><svg><use href="#i-shield"/></svg>تأیید روزانه‌ی حساب<span class="sh-score">امتیاز ${v.credit} از 100</span></div>
+      <div class="sh-row"><div>کد امروز: <code style="font-size:15px">${v.today.code}</code><div class="sh-muted">${v.today.login ? 'حساب ثبت‌شده: ' + escapeHtml(v.today.login) : 'هنوز شماره‌ی حساب ثبت نکرده‌اید'}</div></div>
         <span class="sh-chip ${v.today.status === 'approved' ? 'win' : (v.today.status === 'rejected' || v.today.status === 'suspicious') ? 'loss' : v.today.status === 'submitted' ? 'open' : ''}">${vStatus}</span></div>
-      ${v.today.status === 'waiting' ? `<div class="sh-muted" style="margin-top:8px;line-height:1.8">${escapeHtml(v.note)}</div>` : ''}
-      <div style="margin-top:10px;background:var(--bg-elevated);border-radius:8px;height:8px;overflow:hidden"><div style="height:100%;width:${v.credit}%;background:linear-gradient(90deg,var(--gold),var(--gold-light))"></div></div>
-      <div class="sh-muted" style="margin-top:6px">امتیاز ≥ ${v.threshold} = تخفیف ${v.discount || 0} واحد درصد · امتیاز ≥ ${v.special_min} = سیگنال‌های ویژه · سیگنال عادی همیشه بدون تأخیر می‌رسد.</div>
-      ${v.history.length ? `<div class="sh-muted" style="margin-top:8px">تاریخچه: ${v.history.slice(0, 5).map(h => `${shDay(h.day)}: ${({ waiting: '—', submitted: 'در بررسی', approved: '✅', rejected: '❌', suspicious: '⚠️' })[h.status] || h.status}`).join(' · ')}</div>` : ''}
+      ${v.today.status === 'waiting' && v.note ? `<div class="sh-muted" style="margin-top:8px;line-height:1.8">${escapeHtml(v.note)}</div>` : ''}
+      <div class="sh-bar"><div style="width:${Math.max(0, Math.min(100, v.credit))}%"></div></div>
+      <div class="sh-muted" style="margin-top:6px;line-height:1.8">${perks.join('؛ ')}. سیگنال‌های عادی همیشه بدون تأخیر ارسال می‌شوند.</div>
+      ${v.history.length ? `<div class="sh-muted" style="margin-top:8px">سوابق اخیر: ${v.history.slice(0, 5).map(h => `${shDay(h.day)}: ${({ waiting: '—', submitted: 'در بررسی', approved: '✅', rejected: '❌', suspicious: '⚠️' })[h.status] || h.status}`).join(' · ')}</div>` : ''}
     </div>` : ''}
-    ${r && r.code ? `<div class="section-card">
-      <div class="section-title"><svg><use href="#i-user"/></svg>رفرال (دعوت دوستان)</div>
+    ${r && r.code ? `<div class="section-card sh-sec">
+      <div class="section-title"><svg><use href="#i-user"/></svg>دعوت دوستان</div>
       <div class="sh-row"><div>کد دعوت شما: <code style="font-size:15px">${r.code}</code>${r.link && r.link.startsWith('http') ? `<div class="sh-muted" dir="ltr" style="text-align:left">${escapeHtml(r.link)}</div>` : ''}</div>
-        <div style="text-align:left"><span class="sh-chip">${r.active_count}/${r.invited_count} فعال</span></div></div>
-      <div class="sh-muted" style="margin-top:6px">تخفیف برای هر دو طرف: ${r.discount_for_each} واحد به ازای هر معرفی فعال (تا سقف ${r.cap} واحد) · تخفیف فعلی شما: ${r.discount_for_me || 0} واحد</div>
-      <button class="btn btn-secondary btn-full" style="margin-top:10px" onclick="shPartnerCard(this)"><svg class="icon"><use href="#i-user"/></svg>دریافت کارت شریک در پیوی ربات</button>
+        <div style="text-align:left"><span class="sh-chip">${r.active_count} فعال از ${r.invited_count}</span></div></div>
+      <div class="sh-muted" style="margin-top:6px;line-height:1.8">به‌ازای هر دعوتِ فعال، هر دو طرف ${r.discount_for_each} واحد تخفیف می‌گیرند (حداکثر ${r.cap} واحد). تخفیف فعلی شما: ${r.discount_for_me || 0} واحد.</div>
+      <button class="btn btn-secondary btn-full" style="margin-top:10px" onclick="shPartnerCard(this)"><svg class="icon"><use href="#i-user"/></svg>دریافت کارت دعوت در چت ربات</button>
     </div>` : ''}
-    ${unpaid.length ? `<div class="section-card"><div class="section-title"><svg><use href="#i-credit"/></svg>صورتحساب‌های باز</div>${unpaid.map(shInvoiceHtml).join('')}</div>` : ''}
-    <div class="section-card">
+    ${unpaid.length ? `<div class="section-card sh-sec"><div class="section-title"><svg><use href="#i-credit"/></svg>صورتحساب‌های باز</div>${unpaid.map(shInvoiceHtml).join('')}</div>` : ''}
+    <div class="section-card sh-sec">
       <div class="section-title"><svg><use href="#i-chart"/></svg>سیگنال‌ها</div>
-      ${s.signals.length ? s.signals.map(shSignalHtml).join('') : '<div class="empty-state" style="padding:16px"><div class="empty-state-title">هنوز سیگنالی منتشر نشده</div></div>'}
+      ${s.signals.length ? s.signals.map(shSignalHtml).join('') : '<div class="empty-state" style="padding:16px"><div class="empty-state-title">هنوز سیگنالی منتشر نشده است</div></div>'}
     </div>
-    <div class="section-card">
-      <div class="section-title"><svg><use href="#i-history"/></svg>دفتر دوره‌ها</div>
+    <div class="section-card sh-sec">
+      <div class="section-title"><svg><use href="#i-history"/></svg>تاریخچه‌ی تسویه‌ها</div>
       ${s.periods.length ? s.periods.slice(0, 12).map(p => `
         <div class="sh-row">
-          <div><b>${shDay(p.period_start)}${p.period_start !== p.period_end ? ' تا ' + shDay(p.period_end) : ''}</b><div class="sh-muted">${p.waived ? 'امتحانی' : p.trades + ' معامله' + (p.reduced ? ' · جبران ضرر' : '') + (p.expired_carry ? ' · انقضای کیف ضرر' : '')}</div></div>
+          <div><b>${shDay(p.period_start)}${p.period_start !== p.period_end ? ' تا ' + shDay(p.period_end) : ''}</b><div class="sh-muted">${p.waived ? 'دوره‌ی آزمایشی' : p.trades + ' معامله' + (p.reduced ? ' · جبران ضرر' : '') + (p.expired_carry ? ' · انقضای ضرر ذخیره‌شده' : '')}</div></div>
           <div style="text-align:left">${shMoney(p.gross)}<div class="sh-muted">${p.fee > 0 ? 'سهم ' + shNum(p.fee) + '$ (' + p.pct + '%)' : 'بدون سهم'}</div></div>
-        </div>`).join('') : '<div class="sh-muted">هنوز دوره‌ای تسویه نشده است.</div>'}
-      <div class="sh-muted" style="margin-top:8px">جمع سهم‌های پرداخت‌شده: ${shNum(t.paid_total)}$</div>
+        </div>`).join('') : '<div class="sh-muted">هنوز تسویه‌ای انجام نشده است.</div>'}
+      <div class="sh-muted" style="margin-top:8px">مجموع سهم‌های پرداخت‌شده: ${shNum(t.paid_total)}$</div>
     </div>
-    <div class="section-card">
+    <div class="section-card sh-sec">
       <div class="section-title"><svg><use href="#i-user"/></svg>تنظیمات حساب</div>
       <div class="sh-form">
-        <div><label>سطح حساب ${a.locks.tier ? `<span class="sh-muted">(قفل: ${a.locks.tier} روز)</span>` : ''}</label>
+        <div><label>سطح حساب ${a.locks.tier ? `<span class="sh-muted">(قفل؛ ${a.locks.tier} روز دیگر)</span>` : ''}</label>
           <select class="form-control" id="sh-set-tier" ${a.locks.tier ? 'disabled' : ''}>${Object.entries(c.tiers).map(([k, v]) => `<option value="${k}" ${k === a.tier ? 'selected' : ''}>${escapeHtml(v.label)} — ${escapeHtml(v.range)}</option>`).join('')}</select></div>
-        <div><label>دوره‌ی تسویه ${a.locks.period ? `<span class="sh-muted">(قفل: ${a.locks.period} روز)</span>` : ''}</label>
+        <div><label>دوره‌ی تسویه ${a.locks.period ? `<span class="sh-muted">(قفل؛ ${a.locks.period} روز دیگر)</span>` : ''}</label>
           <select class="form-control" id="sh-set-period" ${a.locks.period ? 'disabled' : ''}>${['daily', 'weekly'].map(k => `<option value="${k}" ${k === a.period ? 'selected' : ''}>${SH_PERIOD[k]}</option>`).join('')}</select></div>
-        <div><label>شماره‌ی حساب معاملاتی (قفل است)</label>
+        <div><label>شماره‌ی حساب معاملاتی (ثبت‌شده)</label>
           <input class="form-control" id="sh-set-login" maxlength="40" value="${escapeHtml(a.login)}" readonly style="opacity:.7">
-          <button class="btn btn-ghost btn-full" style="margin-top:6px" onclick="shReqLogin()">درخواست تغییر شماره‌ی حساب (با تأیید ادمین)</button></div>
+          <button class="btn btn-ghost btn-full" style="margin-top:6px" onclick="shReqLogin()">درخواست تغییر شماره‌ی حساب (نیازمند تأیید ادمین)</button></div>
         <button class="btn btn-secondary btn-full" onclick="shSaveSettings(this)">ذخیره‌ی تنظیمات</button>
-        <button class="btn btn-ghost btn-full" onclick="shLeave()">خروج از مسیر سهم${a.locks.track ? ` (قفل: ${a.locks.track} روز)` : ''}</button>
+        <button class="btn btn-ghost btn-full" onclick="shLeave()">خروج از مسیر سهم${a.locks.track ? ` (قفل؛ ${a.locks.track} روز دیگر)` : ''}</button>
       </div>
     </div>
-    <div class="hint"><svg><use href="#i-alert"/></svg>بازارهای مالی ریسک دارند؛ مدیریت سرمایه الزامی است. سیگنال‌ها توصیه‌ی مالی نیستند.</div>`;
+    <div class="hint"><svg><use href="#i-alert"/></svg>معامله در بازارهای مالی ریسک دارد؛ مدیریت سرمایه الزامی است و سیگنال‌ها توصیه‌ی مالی محسوب نمی‌شوند.</div>`;
 }
 
 function shSignalHtml(g) {
@@ -5261,7 +5285,7 @@ function shSignalHtml(g) {
       <button class="no ${g.mark === false ? 'active' : ''}" onclick="shMark('${g.id}', false)">❌ نگرفتم</button>
     </div>` : '';
   const res = g.status === 'closed'
-    ? `<div class="sh-row" style="margin-top:8px"><span class="sh-muted">${g.pips} پیپ · ${g.r_multiple}R</span><span>${g.taken ? 'سود/زیان شما: ' + shMoney(g.my_pnl) : '<span class="sh-muted">نگرفتی</span>'}</span></div>` : '';
+    ? `<div class="sh-row" style="margin-top:8px"><span class="sh-muted">${g.pips} پیپ · ${g.r_multiple}R</span><span>${g.taken ? 'سود/زیان شما: ' + shMoney(g.my_pnl) : '<span class="sh-muted">وارد نشدید</span>'}</span></div>` : '';
   return `<div class="sh-sig">
     <div class="sh-sig-top"><div><b>#${g.no} · ${escapeHtml(g.symbol)}</b> <span class="sh-dir ${buy ? 'buy' : 'sell'}">${buy ? 'BUY' : 'SELL'}</span></div>${chip}</div>
     <div class="sh-lv"><span><b>${shNum(g.entry, 3)}</b>ورود</span><span><b>${shNum(g.sl, 3)}</b>SL</span>${(g.tps || []).map((tp, i) => `<span><b>${shNum(tp, 3)}</b>TP${i + 1}</span>`).join('')}</div>
@@ -5278,7 +5302,7 @@ function shInvoiceHtml(i) {
       ? `<div class="sh-banner warn" style="margin:8px 0 0"><div>پرداخت ثبت شد و منتظر تأیید ادمین است.<br><code>${escapeHtml(i.tx_id)}</code></div></div>`
       : `${i.note ? `<div class="sh-neg" style="margin-top:6px">${escapeHtml(i.note)}</div>` : ''}
          <div style="margin:8px 0">${pay}</div>
-         <input class="form-control" id="sh-tx-${i.id}" dir="ltr" placeholder="TXID تراکنش">
+         <input class="form-control" id="sh-tx-${i.id}" dir="ltr" placeholder="شناسه‌ی تراکنش (TXID)">
          <button class="btn btn-primary btn-full" style="margin-top:8px" onclick="shSubmitTx('${i.id}', this)">ثبت پرداخت</button>`}
   </div>`;
 }
@@ -5298,7 +5322,7 @@ function shSubmitTx(iid, btn) {
     btn.disabled = true;
     try {
       shareState = await api(`/api/share/invoice/${iid}/submit`, { method: 'POST', body: { tx_id: tx } });
-      toast('پرداخت ثبت شد؛ منتظر تأیید باش');
+      toast('پرداخت ثبت شد؛ منتظر تأیید باشید');
       renderShare();
     } finally { btn.disabled = false; }
   });
@@ -5320,7 +5344,7 @@ function shReqLogin() {
   const cur = (shareState.account || {}).login || '';
   shPriceModal('درخواست تغییر شماره‌ی حساب', 'شماره‌ی حساب جدید', cur, (v) => shAction(async () => {
     await api('/api/share/settings', { method: 'POST', body: { login: v } });
-    toast('درخواست ثبت شد؛ بعد از تأیید ادمین اعمال می‌شود');
+    toast('درخواست ثبت شد؛ پس از تأیید ادمین اعمال می‌شود');
     await loadShare();
   }));
 }
@@ -5330,16 +5354,16 @@ function shPartnerCard(btn) {
     btn.disabled = true;
     try {
       const r = await api('/api/share/partner-card', { method: 'POST', body: {} });
-      toast(r.ok ? 'کارت شریک در پیوی ربات برایت ارسال شد' : 'ربات هنوز آماده نیست؛ کمی بعد دوباره');
+      toast(r.ok ? 'کارت دعوت در چت ربات برایتان ارسال شد' : 'ربات هنوز آماده نیست؛ کمی بعد دوباره تلاش کنید');
     } finally { btn.disabled = false; }
   });
 }
 
 function shLeave() {
-  if (!confirm('از مسیر سهم خارج می‌شوی و دسترسی VIP قطع می‌شود. ادامه می‌دهی؟')) return;
+  if (!confirm('با خروج از مسیر سهم، دسترسی VIP شما قطع می‌شود. ادامه می‌دهید؟')) return;
   shAction(async () => {
     shareState = await api('/api/share/leave', { method: 'POST', body: {} });
-    toast('از مسیر سهم خارج شدی');
+    toast('از مسیر سهم خارج شدید');
     renderShare();
   });
 }
@@ -5610,5 +5634,61 @@ function shSaveCfg(btn) {
 }
 </script>
 
+
+<style id="azadi-polish">
+/* آیکن‌هایی که خودِ svg کلاس icon دارند اندازه نداشتند (علت تیک غول‌پیکر) */
+svg.icon { width: 1.15em; height: 1.15em; flex-shrink: 0; }
+.btn svg.icon { width: 16px; height: 16px; }
+
+/* ── کارت اشتراک فعال: جمع‌وجور ── */
+#hero-card.hero-card { padding: 16px 16px 14px; margin-bottom: 12px; }
+#hero-card.active .hero-header-enhanced { margin-bottom: 12px; align-items: center; gap: 10px; }
+#hero-card.active .hero-title-enhanced { font-size: 19px; margin-bottom: 4px; }
+#hero-card.active .hero-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+#hero-card.active .hero-subtitle-enhanced { font-size: 11.5px; }
+#hero-card.active .plan-info { margin-top: 0; padding: 3px 10px; font-size: 11px; border-radius: 20px; gap: 5px; }
+#hero-card.active .plan-info svg { width: 12px; height: 12px; }
+#hero-card.active .vip-badge-enhanced { padding: 5px 11px; font-size: 10px; }
+#hero-card.active .countdown-section { margin-top: 0; padding-top: 12px; }
+#hero-card.active .countdown-section-label { font-size: 10.5px; margin-bottom: 8px; letter-spacing: 0; text-transform: none; }
+#hero-card.active .countdown-units { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 0; background: rgba(0,0,0,.3); border: 1px solid var(--border-gold); border-radius: 12px; overflow: hidden; }
+#hero-card.active .countdown-unit { min-width: 0; padding: 8px 2px 7px; gap: 2px; background: transparent; border: 0; border-radius: 0; }
+#hero-card.active .countdown-unit + .countdown-unit { border-inline-start: 1px solid rgba(255,255,255,.07); }
+#hero-card.active .countdown-unit::before { display: none; }
+#hero-card.active .countdown-value { font-size: 19px; }
+#hero-card.active .countdown-label { font-size: 9.5px; letter-spacing: 0; text-transform: none; }
+
+/* ── چرا Azadi VIP؟ ── */
+.section-card { padding: 14px; }
+.feature-grid { gap: 8px; }
+.feature-card { padding: 10px 11px; }
+.feature-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.feature-card.new { position: relative; flex-direction: column; gap: 8px; padding: 12px 11px; cursor: pointer; background: linear-gradient(160deg, rgba(212,175,55,.14), rgba(212,175,55,.03)); border-color: var(--border-gold); }
+.feature-card.new .feature-icon { margin: 0; }
+.feature-card.new .feature-title { font-size: 12.5px; }
+.feature-card.new .feature-desc { font-size: 10.5px; line-height: 1.7; }
+.new-tag { position: absolute; top: 9px; inset-inline-end: 9px; font-size: 9px; font-weight: 800; padding: 2px 8px; border-radius: 10px; background: linear-gradient(150deg, var(--gold-light), var(--gold)); color: #05070d; }
+
+/* ── صفحه‌ی سهم از سود ── */
+.sh-hero { padding: 16px; }
+.sh-hero h2 { font-size: 16px; }
+.sh-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.sh-pills span { font-size: 10.5px; font-weight: 700; color: var(--gold-light); background: rgba(212,175,55,.1); border: 1px solid var(--border-gold); border-radius: 20px; padding: 3px 10px; }
+.section-card.sh-sec { padding: 14px; margin-bottom: 10px; }
+.sh-sec .section-title { margin-bottom: 12px; font-size: 13.5px; }
+.sh-score { margin-inline-start: auto; font-size: 10.5px; font-weight: 700; color: var(--gold-light); background: rgba(212,175,55,.1); border-radius: 20px; padding: 2px 9px; }
+.sh-bar { margin-top: 10px; background: var(--bg-elevated); border-radius: 8px; height: 6px; overflow: hidden; }
+.sh-bar > div { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 8px; }
+.sh-banner { padding: 10px 12px; gap: 10px; align-items: center; }
+.sh-banner svg.icon { width: 20px; height: 20px; }
+.sh-banner > div { flex: 1; min-width: 0; }
+.sh-stats { gap: 8px; }
+.sh-stats .stat-item { padding: 12px 8px; }
+.sh-stats .stat-value { font-size: 18px; }
+.sh-stats .stat-label { font-size: 10.5px; line-height: 1.7; text-transform: none; letter-spacing: 0; }
+.sh-rules li { font-size: 11.5px; line-height: 1.8; }
+.sh-rules li > span { min-width: 0; }
+.sh-rules li::before { margin-top: 8px; }
+</style>
 </body>
   </html>
