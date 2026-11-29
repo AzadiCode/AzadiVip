@@ -198,7 +198,7 @@ async def share_dispatch_events(bot, events: list):
             _rows = []
             if _iid and kind in ("invoice", "invoice_reminder"):
                 _rows.append([InlineKeyboardButton("ثبت TXID", callback_data=f"sh:tx:{_iid}")])
-            _rows.append([InlineKeyboardButton("صورتحساب‌ها", callback_data="sh:inv"),
+            _rows.append([InlineKeyboardButton("◷ صورتحساب‌ها", callback_data="sh:inv"),
                           InlineKeyboardButton("منوی شراکت", callback_data="sh:menu")])
             if WEBAPP_URL:
                 _rows.append(_webapp_row("باز کردن داشبورد"))

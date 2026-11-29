@@ -113,12 +113,12 @@ async def shb_home(update: Update, ctx: ContextTypes.DEFAULT_TYPE, edit: bool = 
     rows = []
     if WEBAPP_URL:
         rows.append([InlineKeyboardButton("داشبورد VIP", web_app=WebAppInfo(url=WEBAPP_URL))])
-    rows.append([_b("شراکت در سود", "sh:menu")])
+    rows.append([_b("❖ شراکت در سود", "sh:menu")])
     if acc:
-        rows.append([_b("سیگنال‌ها", "sh:sig"), _b("حساب من", "sh:acc")])
+        rows.append([_b("◆ سیگنال‌ها", "sh:sig"), _b("حساب من", "sh:acc")])
     if cfg.get("sub_enabled") and WEBAPP_URL:
         rows.append([InlineKeyboardButton("خرید اشتراک VIP", web_app=WebAppInfo(url=WEBAPP_URL))])
-    rows.append([_b("کارنامه‌ی شفاف", "sh:rec"), _b("راهنما", "help")])
+    rows.append([_b("★ کارنامه‌ی شفاف", "sh:rec"), _b("راهنما", "help")])
     if user.id in ADMIN_IDS and WEBAPP_URL:
         rows.append([InlineKeyboardButton("پنل ادمین", web_app=WebAppInfo(url=WEBAPP_URL))])
     if edit:
@@ -149,7 +149,7 @@ async def shb_menu(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
             "<i>سطح را بر اساس موجودی واقعی حساب معاملاتی‌ات انتخاب می‌کنی.</i>"
         )
         rows = [[_b("شروع شراکت در سود", "sh:join")],
-                [_b("چطور کار می‌کند؟", "sh:about"), _b("کارنامه‌ی شفاف", "sh:rec")],
+                [_b("چطور کار می‌کند؟", "sh:about"), _b("★ کارنامه‌ی شفاف", "sh:rec")],
                 [_b("منوی اصلی", "home")]]
         await _show(update, text, rows)
         return
@@ -174,10 +174,10 @@ async def shb_menu(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     open_unmarked = [g for g in st["signals"] if g["status"] == "open" and g["markable"] and g["mark"] is None]
     if open_unmarked:
         lines.append(f"\n{len(open_unmarked)} سیگنال باز هنوز علامت‌گذاری نشده است.")
-    rows = [[_b("حساب من", "sh:acc"), _b("سیگنال‌ها", "sh:sig")],
-            [_b("صورتحساب‌ها" + (f" ({len(unpaid)})" if unpaid else ""), "sh:inv"), _b("سابقه‌ی تسویه‌ها", "sh:hist")],
-            [_b("تأیید روزانه", "sh:ver"), _b("دعوت دوستان", "sh:ref")],
-            [_b("تنظیمات", "sh:set"), _b("کارنامه‌ی شفاف", "sh:rec")]]
+    rows = [[_b("حساب من", "sh:acc"), _b("◆ سیگنال‌ها", "sh:sig")],
+            [_b("◷ صورتحساب‌ها" + (f" ({len(unpaid)})" if unpaid else ""), "sh:inv"), _b("سابقه‌ی تسویه‌ها", "sh:hist")],
+            [_b("✓ تأیید روزانه", "sh:ver"), _b("دعوت دوستان", "sh:ref")],
+            [_b("تنظیمات", "sh:set"), _b("★ کارنامه‌ی شفاف", "sh:rec")]]
     if WEBAPP_URL:
         rows.append([InlineKeyboardButton("باز کردن داشبورد", web_app=WebAppInfo(url=WEBAPP_URL))])
     rows.append([_b("منوی اصلی", "home")])
@@ -234,7 +234,7 @@ async def shb_join_start(update: Update, ctx):
     rows = []
     for k, t in cfg["tiers"].items():
         rows.append([_b(f"{t['label']} · {t['range']} · {_pct(_tier_pct(cfg, k))}", f"sh:t:{k}")])
-    rows.append([_b("بازگشت", "sh:menu")])
+    rows.append([_b("‹ بازگشت", "sh:menu")])
     await _show(update,
                 "<b>مرحله‌ی ۱ از ۴ — سطح حساب</b>\n\n"
                 "موجودی واقعی حساب معاملاتی‌ات کدام بازه است؟\n"
@@ -347,7 +347,7 @@ async def shb_account(update: Update, ctx):
         lk.append(f"تغییر زمان تسویه: {locks['period']} روز دیگر")
     if lk:
         L.append(f"\n(قفل) {' · '.join(lk)}")
-    await _show(update, "\n".join(L), _nav_rows([[_b("تنظیمات", "sh:set"), _b("سیگنال‌ها", "sh:sig")]]))
+    await _show(update, "\n".join(L), _nav_rows([[_b("تنظیمات", "sh:set"), _b("◆ سیگنال‌ها", "sh:sig")]]))
 
 
 # ══════════════════════════════════════════════════════════════════════
@@ -418,7 +418,7 @@ async def shb_signal_detail(update: Update, ctx, sid: str):
         L.append("\nاگر وارد این معامله شدی، «گرفتم» را بزن. سهم فقط از معامله‌هایی حساب می‌شود که علامت زده‌ای.")
         kb.append([_b("✓ گرفتم" + (" ✓" if g.get("mark") is True else ""), f"mark:{sid}:1"),
                    _b("✗ نگرفتم" + (" ✓" if g.get("mark") is False else ""), f"mark:{sid}:0")])
-    kb.append([_b("سیگنال‌ها", "sh:sig")])
+    kb.append([_b("◆ سیگنال‌ها", "sh:sig")])
     await _show(update, "\n".join(L), kb)
 
 
@@ -600,7 +600,7 @@ async def shb_change_tier_menu(update: Update, ctx):
         raise ShareError(f"تغییر سطح هر {cfg.get('tier_lock_days', 30)} روز یک‌بار ممکن است ({left} روز دیگر)")
     kb = [[_b(f"{t['label']} · {t['range']} · {_pct(_tier_pct(cfg, k, acc['period']))}", f"sh:st:{k}")]
           for k, t in cfg["tiers"].items()]
-    kb.append([_b("بازگشت", "sh:set")])
+    kb.append([_b("‹ بازگشت", "sh:set")])
     await _show(update, "<b>سطح جدید حساب را انتخاب کن</b>\n\n"
                         f"<i>بعد از تغییر، تا {cfg.get('tier_lock_days', 30)} روز نمی‌توانی دوباره عوضش کنی.</i>", kb)
 
@@ -614,7 +614,7 @@ async def shb_change_period_menu(update: Update, ctx):
         raise ShareError(f"تغییر زمان تسویه هر {cfg.get('period_lock_days', 7)} روز یک‌بار ممکن است ({left} روز دیگر)")
     kb = [[_b(f"روزانه · {_pct(_tier_pct(cfg, acc['tier'], 'daily'))}", "sh:sp:daily")],
           [_b(f"هفتگی · {_pct(_tier_pct(cfg, acc['tier'], 'weekly'))}", "sh:sp:weekly")],
-          [_b("بازگشت", "sh:set")]]
+          [_b("‹ بازگشت", "sh:set")]]
     await _show(update, "<b>زمان جدید تسویه را انتخاب کن</b>", kb)
 
 
@@ -819,7 +819,7 @@ async def shb_handle_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> boo
             inv = await asyncio.to_thread(share_invoice_submit, uid, st["iid"], text)
             ctx.user_data.pop("sh_await", None)
             await msg.reply_text("✓ پرداختت ثبت شد؛ منتظر تأیید ادمین باش.",
-                                 reply_markup=InlineKeyboardMarkup(_nav_rows([[_b("صورتحساب‌ها", "sh:inv")]])))
+                                 reply_markup=InlineKeyboardMarkup(_nav_rows([[_b("◷ صورتحساب‌ها", "sh:inv")]])))
             u = await asyncio.to_thread(storage.get_user, uid) or {}
             await _notify_admins_text(ctx.bot, f"پرداخت سهم ثبت شد\n {_e(_tg_name(u))} (<code>{uid}</code>)\n"
                                                f"{inv['amount']}$\n<code>{_e(inv['tx_id'])}</code>")
