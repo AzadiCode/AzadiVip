@@ -69,7 +69,7 @@ async def cmd_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
             try:
                 if referral_attach(user.id, code):
                     await update.effective_message.reply_text(
-                        "🤝 <b>معرفی ثبت شد!</b> با فعال‌شدن عضویتِ هر دو، تخفیف سهم برای شما و دعوت‌کننده فعال می‌شود.",
+                        "🤝 <b>دعوتت ثبت شد!</b>\nوقتی در «شراکت در سود» عضو شوی، تو و دوستت هر دو تخفیف روی درصد سهم می‌گیرید.",
                         parse_mode=ParseMode.HTML)
             except Exception as e:
                 log.warning(f"referral_attach: {e}")
@@ -85,24 +85,15 @@ async def cmd_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
             parse_mode=ParseMode.HTML, reply_markup=kb)
         return
     
-    rows = [[InlineKeyboardButton(" VIP داشبورد 🕴️", web_app=WebAppInfo(url=WEBAPP_URL))]]
-
-    text = (
-        "🟢 <b>SYSTEM ONLINE</b>\n\n"
-        "<b>Azadi VIP Trading Terminal</b>\n"
-        "Server infrastructure, live signal engine and your private dashboard are fully operational.\n\n"
-
-        "داشبورد اختصاصی  (vpn برای بار اول حتما روشن)👇🏻"
-    )
-
-    await update.effective_message.reply_text(
-        text,
-        parse_mode=ParseMode.HTML, reply_markup=InlineKeyboardMarkup(rows))
+    await shb_home(update, ctx)
 
 async def on_callback(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     q = update.callback_query
     if q.data and q.data.startswith("mark:"):
         await on_mark_callback(q)
+        return
+    if q.data and q.data.startswith("sh:"):
+        await on_share_callback(update, ctx)
         return
     await q.answer()
     
@@ -173,23 +164,24 @@ async def on_callback(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         await q.edit_message_text(text, parse_mode=ParseMode.HTML, 
                                   reply_markup=InlineKeyboardMarkup(rows))
     elif q.data == "help":
-        await q.edit_message_text(
-            "📖 <b>راهنما</b>\n\n"
-            "۱. دکمه «پنل کاربری» را بزن\n"
-            "۲. پلن مورد نظر را انتخاب کن\n"
-            "۳. مبلغ را به آدرس USDT واریز کن\n"
-            "۴. عکس رسید را آپلود کن\n"
-            "۵. بعد از تایید، اشتراک فعال می‌شود\n\n"
-            "🔐 لینک VIP یکبار مصرف و اختصاصی توست",
-            parse_mode=ParseMode.HTML,
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🏠 بازگشت", callback_data="home")]])
-        )
+        await shb_help(update, ctx)
     elif q.data == "home":
-        await cmd_start(update, ctx)
+        ctx.user_data.pop("sh_await", None)
+        ctx.user_data.pop("sh_join", None)
+        await shb_home(update, ctx, edit=True)
 
 async def on_message(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    # Handle receipts sent to bot (optional - can be done in WebApp only)
-    pass
+    """متن‌های مرحله‌ای (شماره‌ی حساب، TXID …) و در غیر این صورت یک راهنمای کوتاه."""
+    try:
+        if await shb_handle_text(update, ctx):
+            return
+    except Exception as e:
+        log.error(f"on_message: {e}", exc_info=True)
+    chat = update.effective_chat
+    if chat and chat.type == "private" and update.effective_message:
+        await update.effective_message.reply_text(
+            "برای دیدن منو، دکمه‌ی زیر را بزن یا /menu را بفرست 👇",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🏠 منوی اصلی", callback_data="home")]]))
 
 
 async def on_video(update: Update, ctx: ContextTypes.DEFAULT_TYPE):

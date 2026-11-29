@@ -187,7 +187,7 @@ def share_login_request_resolve(rid: str, action: str) -> dict:
 def share_join(uid: int, tier: str, period: str, login: str = "") -> dict:
     cfg = share_store.get_config()
     if not cfg.get("share_enabled"):
-        raise ShareError("مسیر سهم از سود فعلاً غیرفعال است")
+        raise ShareError("شراکت در سود فعلاً غیرفعال است")
     if tier not in SHARE_TIERS:
         raise ShareError("سطح حساب نامعتبر است")
     if period not in SHARE_PERIODS:
@@ -200,7 +200,7 @@ def share_join(uid: int, tier: str, period: str, login: str = "") -> dict:
         today = _today_ir()
         now = now_ir()
         if old and old.get("status") in ("active", "suspended"):
-            raise ShareError("شما قبلاً در مسیر سهم عضو هستید")
+            raise ShareError("شما قبلاً در شراکت در سود عضو هستید")
         # اگر قبلاً عضو بوده و رفته: بدهی/کیف ضرر قبلی حفظ می‌شود (جلوگیری از سوءاستفاده)
         if old:
             lock = share_lock_left(old, "track_changed_at", int(cfg.get("track_lock_days", 30)))
@@ -419,7 +419,7 @@ def share_is_taken(marks: dict, sid: str, cfg: dict) -> bool:
 def share_set_mark(uid: int, sid: str, taken: bool) -> dict:
     acc = share_store.get_account(uid)
     if not acc or acc.get("status") != "active":
-        raise ShareError("حساب سهم فعال ندارید")
+        raise ShareError("حساب شراکت در سود فعال نداری")
     sig = share_store.get_signal(sid)
     if not sig or sig.get("status") == "void":
         raise ShareError("سیگنال معتبر نیست")
@@ -567,7 +567,7 @@ def share_invoice_submit(uid: int, iid: str, tx_id: str) -> dict:
         raise ShareError("این صورتحساب قابل ثبت پرداخت نیست")
     tx_id = str(tx_id or "").strip()[:120]
     if len(tx_id) < 8:
-        raise ShareError("شناسه‌ی تراکنش (TXID) را کامل وارد کنید")
+        raise ShareError("شناسه‌ی تراکنش (TXID) را کامل بفرست")
     share_store.update_invoice(iid, {"status": "submitted", "tx_id": tx_id, "submitted_at": now_ir().isoformat()})
     return share_store.get_invoice(iid)
 

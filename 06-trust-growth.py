@@ -82,7 +82,7 @@ def _notify_admin_new_video(bot, admin_uid: int, uid: int, v: dict):
             f"👤 {_html.escape(_tg_name(u))} (<code>{uid}</code>) · روز {v.get('day')}\n"
             f"🔢 کد امروز کاربر: <code>{v.get('code')}</code>\n"
             f"🏦 شماره‌ی حساب ثبت‌شده: <code>{_html.escape(acc.get('login') or '-')}</code>\n\n"
-            "صف بررسی: پنل ادمین → سهم از سود → اعتبارسنجی.")
+            "صف بررسی: پنل ادمین ← شراکت در سود ← اعتبارسنجی.")
     return bot.send_message(chat_id=admin_uid, text=text, parse_mode=ParseMode.HTML)
 
 
@@ -193,7 +193,7 @@ def referral_ensure_code(uid: int) -> str:
     """کد دعوت پایدار برای هر عضو مسیر سهم (حرف + عدد)."""
     acc = share_store.get_account(uid)
     if not acc:
-        raise ShareError("کد دعوت مخصوص اعضای مسیر سهم است")
+        raise ShareError("کد دعوت مخصوص اعضای شراکت در سود است")
     code = acc.get("ref_code")
     if code:
         return code

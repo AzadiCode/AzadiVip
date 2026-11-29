@@ -47,6 +47,7 @@ def _mark_kb(sid: str, mark=None):
     no = ("❌ نگرفتم ✔" if mark is False else "❌ نگرفتم")
     rows = [[InlineKeyboardButton(yes, callback_data=f"mark:{sid}:1"),
              InlineKeyboardButton(no, callback_data=f"mark:{sid}:0")]]
+    rows.append([InlineKeyboardButton("💰 منوی شراکت", callback_data="sh:menu")])
     w = _webapp_row()
     if w:
         rows.append(w)
@@ -58,15 +59,15 @@ def signal_text(sig: dict, lot: float = None, mark=None, special: bool = None) -
     if special is None:
         special = bool(sig.get("special"))
     tps = "\n".join(f"🎯 TP{i + 1}: <code>{_fmt_price(t)}</code>" for i, t in enumerate(sig.get("tps") or []))
-    t = (f"{'⭐' if special else '📡'} <b>سیگنال {'ویژه' if special else ''} #{sig.get('no', '')} · {sig['symbol']}</b>\n"
+    t = (f"{'⭐' if special else '📡'} <b>سیگنال {'ویژه ' if special else ''}#{sig.get('no', '')} · {sig['symbol']}</b>\n"
          f"{'🟢 BUY' if buy else '🔴 SELL'}\n\n"
          f"📍 ورود: <code>{_fmt_price(sig['entry'])}</code>\n"
          f"🛑 حد ضرر: <code>{_fmt_price(sig['sl'])}</code>\n{tps}")
     if lot:
-        t += f"\n\n📦 لات سطح شما: <b>{lot}</b>"
+        t += f"\n\n📦 لات سطح تو: <b>{lot}</b>"
     if sig.get("note"):
         t += f"\n📝 {_html.escape(sig['note'])}"
-    t += "\n\n👇 اگر وارد این معامله شدی «گرفتم» را بزن. محاسبه‌ی سهم فقط روی معاملاتی است که علامت زده‌ای."
+    t += "\n\n👇 اگر وارد این معامله شدی «گرفتم» را بزن. سهم فقط روی معامله‌هایی حساب می‌شود که علامت زده‌ای."
     if mark is not None:
         t += f"\n\n{'✅ علامت زدی: گرفتم' if mark else '❌ علامت زدی: نگرفتم'}"
     return t
@@ -186,14 +187,22 @@ def _invoice_text(inv: dict, head: str) -> str:
             f"⏰ مهلت پرداخت: <b>{due.strftime('%Y-%m-%d %H:%M') if due else '-'}</b>\n\n"
             "⚠️ مبلغ را دقیقاً و به همان عدد واریز کن؛ این مبلغ یکتا مخصوص توست.\n\n"
             f"{share_store.get_config().get('pay_info') or ''}\n\n"
-            "بعد از پرداخت، TXID را در داشبورد (بخش «سهم») ثبت کن.")
+            "بعد از پرداخت، شناسه‌ی تراکنش (TXID) را با دکمه‌ی «ثبت TXID» همین‌جا بفرست.")
 
 
 async def share_dispatch_events(bot, events: list):
     for ev in events:
         try:
             uid, kind = ev["uid"], ev["kind"]
-            kb = InlineKeyboardMarkup([_webapp_row("🧾 ثبت پرداخت / مشاهده")]) if WEBAPP_URL else None
+            _iid = (ev.get("invoice") or {}).get("id")
+            _rows = []
+            if _iid and kind in ("invoice", "invoice_reminder"):
+                _rows.append([InlineKeyboardButton("✍️ ثبت TXID", callback_data=f"sh:tx:{_iid}")])
+            _rows.append([InlineKeyboardButton("🧾 صورتحساب‌ها", callback_data="sh:inv"),
+                          InlineKeyboardButton("💰 منوی شراکت", callback_data="sh:menu")])
+            if WEBAPP_URL:
+                _rows.append(_webapp_row("🕴 باز کردن داشبورد"))
+            kb = InlineKeyboardMarkup(_rows)
             if kind == "period":
                 r = ev["row"]
                 if r.get("waived"):
@@ -212,7 +221,7 @@ async def share_dispatch_events(bot, events: list):
                     continue
                 await _safe_send(bot, uid, txt)
             elif kind == "invoice":
-                await _safe_send(bot, uid, _invoice_text(ev["invoice"], "🧾 <b>صورتحساب جدید سهم از سود</b>"), kb)
+                await _safe_send(bot, uid, _invoice_text(ev["invoice"], "🧾 <b>صورتحساب جدید شراکت در سود</b>"), kb)
             elif kind == "invoice_reminder":
                 await _safe_send(bot, uid, _invoice_text(ev["invoice"], "⏳ <b>یادآوری پرداخت سهم</b>"), kb)
             elif kind == "suspended":
@@ -263,9 +272,9 @@ async def share_send_vip_link(bot, uid: int):
         return None
     link = await generate_vip_link(bot, uid, "share", exp)
     if link:
-        await _safe_send(bot, uid, f"🎉 <b>خوش آمدی به مسیر سهم از سود!</b>\n\n🔐 لینک اختصاصی کانال VIP:\n<code>{link}</code>\n\n"
+        await _safe_send(bot, uid, f"🎉 <b>خوش آمدی به شراکت در سود!</b>\n\n🔐 لینک اختصاصی کانال VIP:\n<code>{link}</code>\n\n"
                                    "<i>این لینک یک‌بارمصرف و مخصوص توست.</i>\n\n"
-                                   "🎥 قدم بعدی: «ویدیوی اولیه» — از داشبورد (بخش سهم → اعتبارسنجی) کد امروز را بگیر و ویدیوی کوتاهی از تاریخچه‌ی معاملات همان روز را همراه کد و شماره‌ی حسابت برای همین ربات بفرست.",
+                                   "🎥 قدم بعدی: «ویدیوی اولیه» — از منوی «🛡 تأیید روزانه» کد امروز را بگیر و ویدیوی کوتاهی از تاریخچه‌ی معامله‌های همان روز را، همراه کد و شماره‌ی حسابت، برای همین ربات بفرست.",
                          InlineKeyboardMarkup([_webapp_row()]) if WEBAPP_URL else None)
     return link
 
@@ -583,7 +592,7 @@ async def share_send_partner_card(bot, uid: int):
     try:
         ref = await asyncio.to_thread(referral_state_for_user, uid)
         if not ref or not ref.get("code"):
-            await _safe_send(bot, uid, "کد دعوت مخصوص اعضای فعال مسیر سهم است.")
+            await _safe_send(bot, uid, "کد دعوت مخصوص اعضای فعال شراکت در سود است.")
             return None
         card = await asyncio.to_thread(render_partner_card, ref)
         text = (f"🤝 <b>کارت شریک تو</b>\n\n"

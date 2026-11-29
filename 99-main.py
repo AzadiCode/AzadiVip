@@ -26,6 +26,13 @@ def main():
             
             app = Application.builder().token(BOT_TOKEN).build()
             app.add_handler(CommandHandler("start", cmd_start))
+            app.add_handler(CommandHandler("menu", cmd_menu))
+            app.add_handler(CommandHandler("account", cmd_account))
+            app.add_handler(CommandHandler("signals", cmd_signals))
+            app.add_handler(CommandHandler("invoices", cmd_invoices))
+            app.add_handler(CommandHandler("verify", cmd_verify))
+            app.add_handler(CommandHandler("invite", cmd_invite))
+            app.add_handler(CommandHandler("help", cmd_help))
             app.add_handler(CallbackQueryHandler(on_callback))
             app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_message))
             app.add_handler(MessageHandler(filters.UpdateType.CHANNEL_POST, on_channel_post))
@@ -41,6 +48,10 @@ def main():
                 log.info(f"✅ bot username: @{BOT_USERNAME}")
             except Exception as e:
                 log.warning(f"get_me: {e}")
+            try:
+                await app.bot.set_my_commands(BOT_COMMANDS)
+            except Exception as e:
+                log.warning(f"set_my_commands: {e}")
             await app.updater.start_polling(
                 drop_pending_updates=True,
                 allowed_updates=["message", "callback_query", "channel_post"],
