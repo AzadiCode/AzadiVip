@@ -42,7 +42,8 @@ log = logging.getLogger("AzadiVIP")
 # ══════════════════════════════════════════════════════════════════════
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 MONGODB_URI = os.environ.get("MONGODB_URI", "").strip()
-WEBAPP_URL = os.environ.get("WEBAPP_URL", "https://vebapp.onrender.com").strip().rstrip("/")
+# آدرس خودکار: اگر WEBAPP_URL ست نشده باشد، آدرس خود سرویس Render (RENDER_EXTERNAL_URL) استفاده می‌شود
+WEBAPP_URL = (os.environ.get("WEBAPP_URL") or os.environ.get("RENDER_EXTERNAL_URL") or "https://vebapp.onrender.com").strip().rstrip("/")
 API_HOST = os.environ.get("API_HOST", "0.0.0.0")
 API_PORT = int(os.environ.get("PORT", os.environ.get("API_PORT", "8000")))
 
