@@ -201,7 +201,7 @@ def share_join(uid: int, tier: str, period: str, login: str = "") -> dict:
         now = now_ir()
         if old and old.get("status") in ("active", "suspended"):
             raise ShareError("شما قبلاً در شراکت در سود عضو هستید")
-        # اگر قبلاً عضو بوده و رفته: بدهی/کیف ضرر قبلی حفظ می‌شود (جلوگیری از سوءاستفاده)
+        # اگر قبلاً عضو بوده و رفته: بدهی/ضرر جبران‌نشده‌ی قبلی حفظ می‌شود (جلوگیری از سوءاستفاده)
         if old:
             lock = share_lock_left(old, "track_changed_at", int(cfg.get("track_lock_days", 30)))
             if lock:

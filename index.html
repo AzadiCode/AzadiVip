@@ -1771,6 +1771,7 @@ body {
     <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
     </symbol>
+    <symbol id="i-pie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol>
     <symbol id="i-percent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>
     </symbol>
@@ -1974,16 +1975,16 @@ body {
             <span class="new-tag">جدید</span>
             <div class="feature-icon gold"><svg><use href="#i-gift"/></svg></div>
             <div class="feature-text">
-              <div class="feature-title">بدون پرداخت اولیه شروع کن</div>
-              <div class="feature-desc">سیگنال‌ها را رایگان می‌گیری. فقط وقتی سود کردی، بخش کوچکی از همان سود را به ما می‌دهی.</div>
+              <div class="feature-title">شروع بدون پرداخت</div>
+              <div class="feature-desc">سیگنال‌های VIP را رایگان دریافت می‌کنی. فقط وقتی معامله‌هایت سود کرد، بخشی از همان سود را به‌عنوان سهم ما پرداخت می‌کنی.</div>
             </div>
           </div>
           <div class="feature-card new" onclick="go('share')">
             <span class="new-tag">جدید</span>
             <div class="feature-icon gold"><svg><use href="#i-shield"/></svg></div>
             <div class="feature-text">
-              <div class="feature-title">ضرر کنی، چیزی نمی‌دهی</div>
-              <div class="feature-desc">اگر دوره‌ای با ضرر تمام شود، هیچ مبلغی نمی‌پردازی. آن ضرر ثبت می‌شود و دوره‌ی بعد اول از سودت کم می‌شود.</div>
+              <div class="feature-title">ضرر کردی، پرداختی نداری</div>
+              <div class="feature-desc">اگر دوره‌ای با ضرر تمام شود، هیچ مبلغی پرداخت نمی‌کنی. این ضرر ثبت می‌شود و در دوره‌ی بعد، اول از سودت کسر می‌شود.</div>
             </div>
           </div>
         </div>
@@ -2103,10 +2104,10 @@ body {
   <!-- ═══ Share Screen (شراکت در سود) ═══ -->
   <div class="screen" id="screen-share">
     <div class="topbar">
-      <div class="topbar-logo"><svg><use href="#i-percent"/></svg></div>
+      <div class="topbar-logo"><svg><use href="#i-pie"/></svg></div>
       <div>
         <div class="topbar-title">شراکت در سود</div>
-        <div class="topbar-subtitle">سیگنال رایگان بگیر؛ از سود واقعی‌ات سهم بده</div>
+        <div class="topbar-subtitle">سیگنال رایگان؛ سهم فقط از سود</div>
       </div>
     </div>
     <div class="content" id="share-content">
@@ -2143,7 +2144,7 @@ body {
       <svg><use href="#i-user"/></svg><span>پروفایل</span>
     </button>
     <button class="nav-item" data-screen="share" onclick="go('share')">
-      <svg><use href="#i-percent"/></svg><span>شراکت</span>
+      <svg><use href="#i-pie"/></svg><span>شراکت</span>
     </button>
     <button class="nav-item" data-screen="admin" onclick="go('admin')" id="nav-admin" style="display:none">
       <svg><use href="#i-shield"/></svg><span>ادمین</span>
@@ -2803,12 +2804,12 @@ async function loadHome() {
           <div class="hero-header-enhanced">
             <div>
               <div class="hero-title-enhanced">شراکت در سود فعال است</div>
-              <div class="hero-subtitle-enhanced">سیگنال‌ها داخل همین ربات برایت می‌آید؛ سهم فقط از سود واقعی است</div>
-              ${data.share.unpaid_count ? `<div class="plan-info"><svg><use href="#i-credit"/></svg><span>صورتحساب باز: <strong>${data.share.unpaid_count} مورد / ${data.share.unpaid_total}$</strong></span></div>` : ''}
+              <div class="hero-subtitle-enhanced">سیگنال‌ها داخل ربات برایت ارسال می‌شود و سهم فقط از سود واقعی حساب می‌شود</div>
+              ${data.share.unpaid_count ? `<div class="plan-info"><svg><use href="#i-credit"/></svg><span>صورتحساب پرداخت‌نشده: <strong>${data.share.unpaid_count} مورد / ${data.share.unpaid_total}$</strong></span></div>` : ''}
             </div>
             <div class="status-badge active"><div class="status-badge-dot"></div><span>شراکت در سود</span></div>
           </div>
-          <button class="vip-link-btn" style="margin-top:14px" onclick="go('share')"><svg><use href="#i-percent"/></svg>داشبورد شراکت من</button>
+          <button class="vip-link-btn" style="margin-top:14px" onclick="go('share')"><svg><use href="#i-pie"/></svg>ورود به داشبورد شراکت</button>
         `;
         if (quickSubscribeTitle) quickSubscribeTitle.textContent = 'شراکت من';
       } else {
@@ -2819,25 +2820,25 @@ async function loadHome() {
           <div class="hero-header-enhanced">
             <div>
               <div class="hero-title-enhanced">مسیر خودت را انتخاب کن</div>
-              <div class="hero-subtitle-enhanced">در هر دو مسیر، سیگنال‌ها بدون تأخیر داخل ربات برایت می‌آید</div>
+              <div class="hero-subtitle-enhanced">در هر دو مسیر، سیگنال‌ها را بدون تأخیر و داخل ربات دریافت می‌کنی</div>
             </div>
           </div>
           <div class="sh-grid2" style="margin-top:14px">
             <button class="sh-tier active" style="padding:16px 10px;text-align:center" onclick="go('share')">
               <b>رایگان، با شراکت در سود</b>
-              <small>هیچ پرداخت اولیه‌ای نداری؛ فقط بخشی از سودِ معامله‌هایت را می‌دهی</small>
+              <small>پرداخت اولیه ندارد؛ فقط بخشی از سود معامله‌هایت را پرداخت می‌کنی</small>
               <div class="sh-pct" style="font-size:16px">پیشنهاد ما</div>
             </button>
             ${subOn ? `<button class="sh-tier" style="padding:16px 10px;text-align:center" onclick="go('subscribe')">
               <b>اشتراکی</b>
-              <small>پلن هفتگی یا ماهانه با مبلغ ثابت</small>
+              <small>پلن هفتگی یا ماهانه با مبلغ ثابت و بدون سهم از سود</small>
               <div class="sh-pct" style="font-size:16px">پلن‌های VIP</div>
             </button>` : `<div class="sh-tier" style="padding:16px 10px;text-align:center;opacity:.55;cursor:default">
               <b>اشتراکی</b>
               <small>فروش اشتراک فعلاً بسته است</small>
             </div>`}
           </div>
-          <div class="hint" style="margin-top:10px"><svg><use href="#i-alert"/></svg>مسیرت را بعداً هم می‌توانی از پروفایل عوض کنی (با یک فاصله‌ی زمانی).</div>
+          <div class="hint" style="margin-top:10px"><svg><use href="#i-alert"/></svg>مسیرت را بعداً هم می‌توانی از بخش پروفایل تغییر بدهی؛ البته بین هر دو تغییر باید کمی فاصله باشد.</div>
         `;
         if (quickSubscribeTitle) quickSubscribeTitle.textContent = 'انتخاب مسیر';
       }
@@ -2902,8 +2903,8 @@ async function loadSubscribe() {
     let html = data.sub_enabled ? '' : `
       <div class="sh-hero" style="margin-bottom:12px">
         <h2>فروش اشتراک فعلاً بسته است</h2>
-        <p>می‌توانی بدون پرداخت اولیه وارد «شراکت در سود» شوی و فقط از سود واقعی‌ات سهم بدهی.</p>
-        <button class="btn btn-primary btn-full" style="margin-top:12px" onclick="go('share')"><svg class="icon"><use href="#i-percent"/></svg>ورود به شراکت در سود</button>
+        <p>در این مدت می‌توانی بدون پرداخت اولیه وارد «شراکت در سود» شوی و فقط از سود واقعی‌ات سهم پرداخت کنی.</p>
+        <button class="btn btn-primary btn-full" style="margin-top:12px" onclick="go('share')"><svg class="icon"><use href="#i-pie"/></svg>ورود به شراکت در سود</button>
       </div>`;
     if (!data.sub_enabled) { content.innerHTML = html; window.plansData = data; return; }
     html += `
@@ -3389,13 +3390,13 @@ async function loadProfile() {
       <div class="section-card">
         <div class="section-title"><svg><use href="#i-target"/></svg>مسیر فعلی</div>
         <div class="sh-row"><div><b>${data.share ? 'رایگان، با شراکت در سود' : (data.track === 'sub' ? 'اشتراکی' : 'انتخاب‌نشده')}</b>
-          <div class="sh-muted">در هر دو مسیر، سیگنال‌ها بدون تأخیر داخل ربات برایت می‌آید</div></div>
+          <div class="sh-muted">در هر دو مسیر، سیگنال‌ها را بدون تأخیر و داخل ربات دریافت می‌کنی</div></div>
           <span class="sh-chip ${data.share ? 'win' : ''}">${data.share ? 'شراکت' : data.track === 'sub' ? 'SUB' : '—'}</span></div>
         <div class="sh-grid2" style="margin-top:10px">
           <button class="btn btn-secondary" onclick="go('share')">${data.share ? 'داشبورد شراکت' : 'ورود به شراکت در سود'}</button>
           ${data.sub_enabled !== false ? `<button class="btn btn-ghost" onclick="go('subscribe')">خرید/تمدید اشتراک</button>` : ''}
         </div>
-        <div class="hint"><svg><use href="#i-alert"/></svg>تغییر مسیر فقط با یک فاصله‌ی زمانی ممکن است (مدتش را ادمین تعیین می‌کند).</div>
+        <div class="hint"><svg><use href="#i-alert"/></svg>بین هر دو تغییر مسیر باید مدتی فاصله باشد؛ این مدت را ادمین مشخص می‌کند.</div>
       </div>
       <div class="stats-row">
         <div class="stat-item"><div class="stat-value">${statusText}</div><div class="stat-label">وضعیت</div></div>
@@ -5141,61 +5142,61 @@ function renderShareJoin(box, s) {
     <button class="sh-tier ${shareSel.tier === k ? 'active' : ''}" onclick="shPickTier('${k}')">
       <b>${escapeHtml(t.label)}</b><small>${escapeHtml(t.range)}</small>
       <div class="sh-pct">${shPct(c, k, shareSel.period)}%</div>
-      <small>حجم معامله: ${t.lot} لات</small>
+      <small>حجم هر معامله: ${t.lot} لات</small>
     </button>`).join('');
   const unmarked = c.unmarked_counts_as_taken
-    ? 'معامله‌ای که علامت نزنی، «گرفته‌شده» حساب می‌شود.'
-    : 'معامله‌ای که علامت نزنی، حساب نمی‌شود.';
+    ? 'معامله‌ای که علامت نزنی، «وارد شده» حساب می‌شود.'
+    : 'معامله‌ای که علامت نزنی، در محاسبه نمی‌آید.';
   box.innerHTML = `
     <div class="sh-hero">
       <h2>بدون هزینه‌ی اولیه شروع کن</h2>
-      <p>سیگنال‌های VIP را رایگان می‌گیری. هر معامله‌ای را که وارد شدی «گرفتم» بزن. آخر هر دوره، فقط درصدی از <b>سود خالصِ</b> همان معامله‌ها را به ما می‌دهی. اگر دوره با ضرر تمام شود، چیزی نمی‌پردازی.</p>
-      <div class="sh-pills"><span>بدون پرداخت اولیه</span><span>فقط از سود سهم می‌دهی</span><span>ضرر یعنی پرداخت صفر</span></div>
+      <p>سیگنال‌های VIP را رایگان دریافت می‌کنی و هر معامله‌ای را که وارد شدی با دکمه‌ی «گرفتم» علامت می‌زنی. آخر هر دوره، فقط درصدی از <b>سود</b> همان معامله‌ها را پرداخت می‌کنی. اگر دوره با ضرر تمام شود، چیزی پرداخت نمی‌کنی.</p>
+      <div class="sh-pills"><span>✦ بدون پرداخت اولیه</span><span>✦ سهم فقط از سود</span><span>✦ ضرر یعنی پرداخت صفر</span></div>
     </div>
     <div class="section-card sh-sec">
-      <div class="section-title"><svg><use href="#i-sparkles"/></svg>چطور کار می‌کند؟</div>
+      <div class="section-title"><svg><use href="#i-sparkles"/></svg>روند کار</div>
       <ul class="sh-rules">
-        <li><span><b>۱. ثبت‌نام:</b> سطح حساب و زمان‌بندی را انتخاب می‌کنی و قوانین را می‌پذیری.</span></li>
-        <li><span><b>۲. دریافت سیگنال:</b> لینک کانال VIP می‌آید و سیگنال‌ها داخل چت ربات برایت فرستاده می‌شود.</span></li>
-        <li><span><b>۳. علامت‌زدن:</b> هر معامله‌ای که وارد شدی، «گرفتم» را بزن.</span></li>
-        <li><span><b>۴. حساب‌وکتاب:</b> آخر دوره سودت محاسبه می‌شود و فقط از سود، سهم ما کم می‌شود. اگر سود نکرده باشی، پرداختی نداری.</span></li>
+        <li><span><b>❖ ثبت‌نام:</b> سطح حسابت و زمان تسویه را انتخاب می‌کنی و قوانین را می‌پذیری.</span></li>
+        <li><span><b>❖ دریافت سیگنال:</b> لینک کانال VIP را می‌گیری و سیگنال‌ها هم‌زمان داخل چت ربات برایت ارسال می‌شود.</span></li>
+        <li><span><b>❖ علامت‌زدن:</b> هر معامله‌ای را که وارد شدی با «گرفتم» ثبت می‌کنی؛ بقیه را «نگرفتم» بزن.</span></li>
+        <li><span><b>❖ تسویه:</b> آخر هر دوره سود و زیان معامله‌هایت محاسبه می‌شود. سهم ما فقط از سود گرفته می‌شود و اگر سود نکرده باشی، چیزی نمی‌پردازی.</span></li>
       </ul>
     </div>
     <div class="section-card sh-sec">
-      <div class="section-title"><svg><use href="#i-target"/></svg>سطح حساب</div>
+      <div class="section-title"><svg><use href="#i-target"/></svg>سطح حساب را انتخاب کن</div>
       <div class="sh-grid3">${tiers}</div>
-      <div class="hint"><svg><use href="#i-alert"/></svg>سطح را بر اساس موجودی واقعی حساب معاملاتی‌ات انتخاب کن. حجم معامله (لات) و درصد سهم از روی همین سطح تعیین می‌شود.</div>
+      <div class="hint"><svg><use href="#i-alert"/></svg>سطحی را انتخاب کن که با موجودی واقعی حساب معاملاتی‌ات بخواند. حجم معامله (لات) و درصد سهم، هر دو از روی همین سطح مشخص می‌شود.</div>
     </div>
     <div class="section-card sh-sec">
-      <div class="section-title"><svg><use href="#i-history"/></svg>هر چند وقت یک‌بار حساب کنیم؟</div>
+      <div class="section-title"><svg><use href="#i-history"/></svg>تسویه هر چند وقت یک‌بار باشد؟</div>
       <div class="sh-seg">
         <button class="${shareSel.period === 'daily' ? 'active' : ''}" onclick="shPickPeriod('daily')">هر روز</button>
         <button class="${shareSel.period === 'weekly' ? 'active' : ''}" onclick="shPickPeriod('weekly')">هر هفته</button>
       </div>
-      <div class="hint"><svg><use href="#i-alert"/></svg>حساب‌وکتاب هفتگی از دوشنبه تا یکشنبه است. درصدی که روی هر سطح می‌بینی، مخصوص همین زمان‌بندی است.</div>
+      <div class="hint"><svg><use href="#i-alert"/></svg>تسویه‌ی هفتگی از دوشنبه تا یکشنبه حساب می‌شود. درصدی که روی هر سطح می‌بینی، مخصوص همین زمان تسویه است.</div>
       <div class="form-group" style="margin-top:12px">
         <label class="form-label">شماره‌ی حساب معاملاتی (اختیاری)</label>
         <input class="form-control" id="sh-login" dir="ltr" maxlength="40" placeholder="مثلاً 12345678">
-        <div class="hint"><svg><use href="#i-alert"/></svg>بعد از ثبت، تغییر شماره‌ی حساب فقط با تأیید ادمین ممکن است.</div>
+        <div class="hint"><svg><use href="#i-alert"/></svg>بعد از ثبت، تغییر شماره‌ی حساب فقط با تأیید ادمین انجام می‌شود.</div>
       </div>
     </div>
     <div class="section-card sh-sec">
-      <div class="section-title"><svg><use href="#i-shield"/></svg>قوانین ساده</div>
+      <div class="section-title"><svg><use href="#i-shield"/></svg>قوانین</div>
       <ul class="sh-rules">
-        <li><span><b>${c.trial_days} روز اول کاملاً رایگان است</b> و در این مدت هیچ سهمی نمی‌دهی.</span></li>
-        <li><span>فقط معامله‌هایی حساب می‌شوند که «گرفتم» زده‌ای و با <b>لاتِ سطح خودت</b> محاسبه می‌شوند. ${unmarked}</span></li>
-        <li><span>اگر دوره‌ای با ضرر تمام شود، سهمی نمی‌دهی و ضرر در «کیف ضرر» ذخیره می‌شود. دوره‌ی بعد اول ضرر از سودت کم می‌شود و روی باقی‌مانده، درصدی ${c.loss_pct_reduction} واحد کمتر (حداقل ${c.min_pct}٪) حساب می‌شود.</span></li>
-        <li><span>ضررِ ذخیره‌شده بعد از ${c.loss_expire_days} روز پاک می‌شود.</span></li>
-        <li><span>اگر مبلغ صورتحساب کمتر از ${c.min_invoice}$ باشد، به دوره‌ی بعد می‌رود. برای پرداخت هر صورتحساب ${c.due_hours} ساعت وقت داری؛ اگر دیر شود، دسترسی‌ات موقتاً قطع می‌شود.</span></li>
-        <li><span>تغییر سطح هر ${c.tier_lock_days} روز، تغییر زمان‌بندی حساب‌وکتاب هر ${c.period_lock_days} روز و تغییر مسیر هر ${c.track_lock_days} روز فقط یک‌بار ممکن است.</span></li>
+        <li><span><b>${c.trial_days} روز اول کاملاً رایگان است</b> و در این مدت هیچ سهمی پرداخت نمی‌کنی.</span></li>
+        <li><span>فقط معامله‌هایی حساب می‌شوند که «گرفتم» زده‌ای و سود و زیانشان با <b>لات سطح خودت</b> محاسبه می‌شود. ${unmarked}</span></li>
+        <li><span>اگر دوره‌ای با ضرر تمام شود، سهمی پرداخت نمی‌کنی و ضرر به‌عنوان «ضرر جبران‌نشده» ذخیره می‌شود. در دوره‌ی بعد، اول این ضرر از سودت کسر می‌شود و سهم از مبلغ باقی‌مانده حساب می‌شود؛ آن هم با ${c.loss_pct_reduction} واحد درصد کمتر (حداقل ${c.min_pct}٪).</span></li>
+        <li><span>اگر ضرر جبران‌نشده تا ${c.loss_expire_days} روز جبران نشود، از حسابت پاک می‌شود.</span></li>
+        <li><span>اگر مبلغ صورتحساب کمتر از ${c.min_invoice}$ باشد، به دوره‌ی بعد منتقل می‌شود. برای پرداخت هر صورتحساب ${c.due_hours} ساعت فرصت داری؛ در صورت تأخیر، دسترسی‌ات موقتاً قطع می‌شود.</span></li>
+        <li><span>تغییر سطح هر ${c.tier_lock_days} روز، تغییر زمان تسویه هر ${c.period_lock_days} روز و تغییر مسیر هر ${c.track_lock_days} روز فقط یک‌بار امکان‌پذیر است.</span></li>
       </ul>
       <label class="push-options" style="margin-top:12px">
         <input type="checkbox" class="push-checkbox" id="sh-accept" />
-        <span class="push-option-label" style="font-size:12px;line-height:1.8">قوانین را می‌پذیرم: <b>استفاده رایگان است، از سود معامله‌هایم سهم می‌دهم و اگر سودی نکنم، چیزی نمی‌پردازم.</b></span>
+        <span class="push-option-label" style="font-size:12px;line-height:1.8">قوانین را خوانده‌ام و می‌پذیرم: <b>استفاده رایگان است، از سود معامله‌هایم سهم پرداخت می‌کنم و اگر سود نکنم، چیزی نمی‌پردازم.</b></span>
       </label>
     </div>
     <button class="btn btn-primary btn-full" style="padding:14px" onclick="shJoin(this)"><svg class="icon"><use href="#i-bolt"/></svg>شروع شراکت در سود</button>
-    ${s.sub_enabled ? `<div class="hint" style="justify-content:center;margin-top:10px">ترجیح می‌دهی اشتراک بخری؟ <a href="#" onclick="go('subscribe');return false" style="color:var(--gold)">خرید اشتراک</a></div>` : ''}`;
+    ${s.sub_enabled ? `<div class="hint" style="justify-content:center;margin-top:10px">اشتراک ثابت را ترجیح می‌دهی؟ <a href="#" onclick="go('subscribe');return false" style="color:var(--gold)">خرید اشتراک</a></div>` : ''}`;
 }
 
 function shPickTier(t) { shareSel.tier = t; renderShareJoin(document.getElementById('share-content'), shareState); }
@@ -5204,12 +5205,12 @@ function shPickPeriod(p) { shareSel.period = p; renderShareJoin(document.getElem
 function shJoin(btn) {
   shAction(async () => {
     const acc = document.getElementById('sh-accept');
-    if (acc && !acc.checked) { toast('برای شروع، اول قوانین را بپذیر', 'error'); return; }
+    if (acc && !acc.checked) { toast('برای شروع، ابتدا قوانین را بپذیر', 'error'); return; }
     btn.disabled = true;
     try {
       const login = (document.getElementById('sh-login') || {}).value || '';
       shareState = await api('/api/share/join', { method: 'POST', body: { tier: shareSel.tier, period: shareSel.period, login } });
-      toast('عضویت انجام شد. لینک کانال VIP و قدم بعدی داخل چت ربات برایت فرستاده شد');
+      toast('عضویت انجام شد؛ لینک کانال VIP داخل چت ربات برایت ارسال شد');
       renderShare();
     } finally { btn.disabled = false; }
   });
@@ -5220,66 +5221,66 @@ function renderShareDash(box, s) {
   const unpaid = s.invoices.filter(i => i.status === 'unpaid' || i.status === 'submitted');
   let banner = '';
   if (a.status === 'suspended') {
-    banner = `<div class="sh-banner bad"><svg class="icon"><use href="#i-alert"/></svg><div><b>دسترسی‌ات فعلاً قطع است.</b><br>${a.suspended_reason === 'invoice_overdue' ? 'مهلت پرداخت یکی از صورتحساب‌ها گذشته است. بعد از پرداخت و تأیید ادمین، دسترسی‌ات دوباره فعال می‌شود.' : 'برای پیگیری با پشتیبانی در تماس باش.'}</div></div>`;
+    banner = `<div class="sh-banner bad"><svg class="icon"><use href="#i-alert"/></svg><div><b>دسترسی‌ات فعلاً قطع است.</b><br>${a.suspended_reason === 'invoice_overdue' ? 'مهلت پرداخت یکی از صورتحساب‌ها تمام شده است. بعد از پرداخت و تأیید ادمین، دسترسی‌ات دوباره فعال می‌شود.' : 'برای پیگیری، با پشتیبانی در تماس باش.'}</div></div>`;
   } else if (a.trial_days_left > 0) {
-    banner = `<div class="sh-banner ok"><svg class="icon"><use href="#i-check"/></svg><div><b>دوره‌ی رایگان فعال است.</b><br>${a.trial_days_left} روز دیگر بدون پرداخت سهم از سیگنال‌ها استفاده می‌کنی.</div></div>`;
+    banner = `<div class="sh-banner ok"><svg class="icon"><use href="#i-check"/></svg><div><b>دوره‌ی رایگان فعال است.</b><br>${a.trial_days_left} روز دیگر می‌توانی بدون پرداخت سهم از سیگنال‌ها استفاده کنی.</div></div>`;
   } else if (unpaid.length) {
-    banner = `<div class="sh-banner warn"><svg class="icon"><use href="#i-alert"/></svg><div>${unpaid.length} صورتحساب منتظر پرداخت است. لطفاً قبل از پایان مهلت، پرداخت کن.</div></div>`;
+    banner = `<div class="sh-banner warn"><svg class="icon"><use href="#i-alert"/></svg><div>${unpaid.length} صورتحساب منتظر پرداخت است. لطفاً پیش از پایان مهلت آن را پرداخت کن.</div></div>`;
   }
   const tierLabel = (c.tiers[a.tier] || {}).label || a.tier;
   const v = s.verify || null, r = s.referral || null;
-  const vStatus = v ? ({ waiting: 'منتظر ویدیوی تو', submitted: 'در حال بررسی', approved: 'تأیید شد', rejected: 'رد شد', suspicious: 'نیاز به بررسی' })[v.today.status] || '' : '';
+  const vStatus = v ? ({ waiting: 'منتظر ویدیوی تو', submitted: 'در حال بررسی', approved: 'تأیید شد', rejected: 'رد شد', suspicious: 'نیازمند بررسی' })[v.today.status] || '' : '';
   const perks = [];
   if (v && v.discount) perks.push(`با امتیاز ${v.threshold} به بالا، ${v.discount} واحد از درصد سهمت کم می‌شود`);
-  if (v) perks.push(`با امتیاز ${v.special_min} به بالا، به سیگنال‌های ویژه هم دسترسی پیدا می‌کنی`);
+  if (v) perks.push(`با امتیاز ${v.special_min} به بالا، سیگنال‌های ویژه هم برایت ارسال می‌شود`);
   box.innerHTML = `
     ${banner}
     <div class="stats-row sh-stats">
       <div class="stat-item"><div class="stat-value">${a.lot}</div><div class="stat-label">لات تو · سطح ${escapeHtml(tierLabel)}</div></div>
-      <div class="stat-item"><div class="stat-value">${a.pct}%</div><div class="stat-label">درصد سهم · ${SH_PERIOD[a.period]}${a.discount_units ? `<br>با ${a.discount_units} واحد تخفیف` : ''}${a.loss_carry > 0 ? `<br>پس از جبران ضرر: ${a.pct_reduced}%` : ''}</div></div>
-      <div class="stat-item"><div class="stat-value" style="color:${a.loss_carry > 0 ? 'var(--warning)' : 'inherit'}">${shNum(a.loss_carry)}$</div><div class="stat-label">کیف ضرر${a.loss_since ? `<br>از ${shDay(a.loss_since)}` : ''}</div></div>
+      <div class="stat-item"><div class="stat-value">${a.pct}%</div><div class="stat-label">درصد سهم · تسویه‌ی ${SH_PERIOD[a.period]}${a.discount_units ? `<br>با ${a.discount_units} واحد تخفیف` : ''}${a.loss_carry > 0 ? `<br>هنگام جبران ضرر: ${a.pct_reduced}%` : ''}</div></div>
+      <div class="stat-item"><div class="stat-value" style="color:${a.loss_carry > 0 ? 'var(--warning)' : 'inherit'}">${shNum(a.loss_carry)}$</div><div class="stat-label">ضرر جبران‌نشده${a.loss_since ? `<br>از ${shDay(a.loss_since)}` : ''}</div></div>
       <div class="stat-item"><div class="stat-value">${shMoney(t.today_pnl)}</div><div class="stat-label">سود و زیان امروز</div></div>
     </div>
     ${v ? `<div class="section-card sh-sec">
       <div class="section-title"><svg><use href="#i-shield"/></svg>تأیید روزانه‌ی حساب<span class="sh-score">امتیاز اعتبار: ${v.credit} از 100</span></div>
-      <div class="sh-row"><div>کد امروز: <code style="font-size:15px">${v.today.code}</code><div class="sh-muted">${v.today.login ? 'حساب ثبت‌شده: ' + escapeHtml(v.today.login) : 'هنوز شماره‌ی حساب ثبت نکرده‌ای'}</div></div>
+      <div class="sh-row"><div>کد امروز: <code style="font-size:15px">${v.today.code}</code><div class="sh-muted">${v.today.login ? 'حساب ثبت‌شده: ' + escapeHtml(v.today.login) : 'هنوز شماره‌ی حسابی ثبت نکرده‌ای'}</div></div>
         <span class="sh-chip ${v.today.status === 'approved' ? 'win' : (v.today.status === 'rejected' || v.today.status === 'suspicious') ? 'loss' : v.today.status === 'submitted' ? 'open' : ''}">${vStatus}</span></div>
       ${v.today.status === 'waiting' && v.note ? `<div class="sh-muted" style="margin-top:8px;line-height:1.8">${escapeHtml(v.note)}</div>` : ''}
       <div class="sh-bar"><div style="width:${Math.max(0, Math.min(100, v.credit))}%"></div></div>
-      <div class="sh-muted" style="margin-top:6px;line-height:1.8">${perks.join('؛ ')}. سیگنال‌های عادی همیشه بدون تأخیر می‌رسند.<br>ویدیو را از داخل تلگرام ضبط کن و در چت ربات بفرست.</div>
-      ${v.history.length ? `<div class="sh-muted" style="margin-top:8px">سوابق اخیر: ${v.history.slice(0, 5).map(h => `${shDay(h.day)}: ${({ waiting: '—', submitted: 'در بررسی', approved: '✅', rejected: '❌', suspicious: '⚠️' })[h.status] || h.status}`).join(' · ')}</div>` : ''}
+      <div class="sh-muted" style="margin-top:6px;line-height:1.8">${perks.join('؛ ')}. سیگنال‌های عادی همیشه بدون تأخیر ارسال می‌شود.<br>ویدیو را مستقیم از داخل تلگرام ضبط کن و در چت ربات بفرست.</div>
+      ${v.history.length ? `<div class="sh-muted" style="margin-top:8px">سوابق اخیر: ${v.history.slice(0, 5).map(h => `${shDay(h.day)}: ${({ waiting: '—', submitted: 'در بررسی', approved: '✓', rejected: '✗', suspicious: '!' })[h.status] || h.status}`).join(' · ')}</div>` : ''}
     </div>` : ''}
     ${r && r.code ? `<div class="section-card sh-sec">
       <div class="section-title"><svg><use href="#i-users"/></svg>دعوت از دوستان</div>
       <div class="sh-row"><div>کد دعوت تو: <code style="font-size:15px">${r.code}</code>${r.link && r.link.startsWith('http') ? `<div class="sh-muted" dir="ltr" style="text-align:left">${escapeHtml(r.link)}</div>` : ''}</div>
         <div style="text-align:left"><span class="sh-chip">${r.active_count} فعال از ${r.invited_count}</span></div></div>
       <div class="sh-muted" style="margin-top:6px;line-height:1.8">برای هر دوستِ فعال، هر دوی شما ${r.discount_for_each} واحد تخفیف روی درصد سهم می‌گیرید (حداکثر ${r.cap} واحد). تخفیف فعلی تو: ${r.discount_for_me || 0} واحد.</div>
-      <button class="btn btn-secondary btn-full" style="margin-top:10px" onclick="shPartnerCard(this)"><svg class="icon"><use href="#i-send"/></svg>دریافت کارت دعوت در چت ربات</button>
+      <button class="btn btn-secondary btn-full" style="margin-top:10px" onclick="shPartnerCard(this)"><svg class="icon"><use href="#i-send"/></svg>ارسال کارت دعوت به چت ربات</button>
     </div>` : ''}
-    ${unpaid.length ? `<div class="section-card sh-sec"><div class="section-title"><svg><use href="#i-credit"/></svg>صورتحساب‌های باز</div>${unpaid.map(shInvoiceHtml).join('')}</div>` : ''}
+    ${unpaid.length ? `<div class="section-card sh-sec"><div class="section-title"><svg><use href="#i-credit"/></svg>صورتحساب‌های پرداخت‌نشده</div>${unpaid.map(shInvoiceHtml).join('')}</div>` : ''}
     <div class="section-card sh-sec">
       <div class="section-title"><svg><use href="#i-chart"/></svg>سیگنال‌ها</div>
       ${s.signals.length ? s.signals.map(shSignalHtml).join('') : '<div class="empty-state" style="padding:16px"><div class="empty-state-title">هنوز سیگنالی منتشر نشده است</div></div>'}
     </div>
     <div class="section-card sh-sec">
-      <div class="section-title"><svg><use href="#i-history"/></svg>سابقه‌ی حساب‌وکتاب‌ها</div>
+      <div class="section-title"><svg><use href="#i-history"/></svg>سابقه‌ی تسویه‌ها</div>
       ${s.periods.length ? s.periods.slice(0, 12).map(p => `
         <div class="sh-row">
-          <div><b>${shDay(p.period_start)}${p.period_start !== p.period_end ? ' تا ' + shDay(p.period_end) : ''}</b><div class="sh-muted">${p.waived ? 'دوره‌ی رایگان' : p.trades + ' معامله' + (p.reduced ? ' · جبران ضرر' : '') + (p.expired_carry ? ' · ضررِ ذخیره‌شده منقضی شد' : '')}</div></div>
+          <div><b>${shDay(p.period_start)}${p.period_start !== p.period_end ? ' تا ' + shDay(p.period_end) : ''}</b><div class="sh-muted">${p.waived ? 'دوره‌ی رایگان' : p.trades + ' معامله' + (p.reduced ? ' · جبران ضرر' : '') + (p.expired_carry ? ' · ضرر جبران‌نشده پاک شد' : '')}</div></div>
           <div style="text-align:left">${shMoney(p.gross)}<div class="sh-muted">${p.fee > 0 ? 'سهم ' + shNum(p.fee) + '$ (' + p.pct + '%)' : 'بدون سهم'}</div></div>
-        </div>`).join('') : '<div class="sh-muted">هنوز حساب‌وکتابی انجام نشده است.</div>'}
-      <div class="sh-muted" style="margin-top:8px">مجموع سهم‌هایی که تا الان پرداخته‌ای: ${shNum(t.paid_total)}$</div>
+        </div>`).join('') : '<div class="sh-muted">هنوز تسویه‌ای انجام نشده است.</div>'}
+      <div class="sh-muted" style="margin-top:8px">مجموع سهم‌هایی که تا امروز پرداخت کرده‌ای: ${shNum(t.paid_total)}$</div>
     </div>
     <div class="section-card sh-sec">
       <div class="section-title"><svg><use href="#i-user"/></svg>تنظیمات حساب</div>
       <div class="sh-form">
         <div><label>سطح حساب ${a.locks.tier ? `<span class="sh-muted">(قفل؛ ${a.locks.tier} روز دیگر)</span>` : ''}</label>
           <select class="form-control" id="sh-set-tier" ${a.locks.tier ? 'disabled' : ''}>${Object.entries(c.tiers).map(([k, v]) => `<option value="${k}" ${k === a.tier ? 'selected' : ''}>${escapeHtml(v.label)} — ${escapeHtml(v.range)}</option>`).join('')}</select></div>
-        <div><label>زمان‌بندی حساب‌وکتاب ${a.locks.period ? `<span class="sh-muted">(قفل؛ ${a.locks.period} روز دیگر)</span>` : ''}</label>
+        <div><label>زمان تسویه ${a.locks.period ? `<span class="sh-muted">(قفل؛ ${a.locks.period} روز دیگر)</span>` : ''}</label>
           <select class="form-control" id="sh-set-period" ${a.locks.period ? 'disabled' : ''}>${['daily', 'weekly'].map(k => `<option value="${k}" ${k === a.period ? 'selected' : ''}>${SH_PERIOD[k]}</option>`).join('')}</select></div>
         <div><label>شماره‌ی حساب معاملاتی (ثبت‌شده)</label>
           <input class="form-control" id="sh-set-login" maxlength="40" value="${escapeHtml(a.login)}" readonly style="opacity:.7">
-          <button class="btn btn-ghost btn-full" style="margin-top:6px" onclick="shReqLogin()">درخواست تغییر شماره‌ی حساب (با تأیید ادمین)</button></div>
+          <button class="btn btn-ghost btn-full" style="margin-top:6px" onclick="shReqLogin()">درخواست تغییر شماره‌ی حساب (نیازمند تأیید ادمین)</button></div>
         <button class="btn btn-secondary btn-full" onclick="shSaveSettings(this)">ذخیره‌ی تنظیمات</button>
         <button class="btn btn-ghost btn-full" onclick="shLeave()">خروج از شراکت در سود${a.locks.track ? ` (قفل؛ ${a.locks.track} روز دیگر)` : ''}</button>
       </div>
@@ -5293,11 +5294,11 @@ function shSignalHtml(g) {
   if (g.status === 'closed') chip = `<span class="sh-chip ${(g.pnl_per_lot || 0) > 0 ? 'win' : (g.pnl_per_lot || 0) < 0 ? 'loss' : ''}">${shResLabel(g.result)}</span>`;
   const mark = g.markable ? `
     <div class="sh-mark">
-      <button class="yes ${g.mark === true ? 'active' : ''}" onclick="shMark('${g.id}', true)">✅ گرفتم</button>
-      <button class="no ${g.mark === false ? 'active' : ''}" onclick="shMark('${g.id}', false)">❌ نگرفتم</button>
+      <button class="yes ${g.mark === true ? 'active' : ''}" onclick="shMark('${g.id}', true)">✓ گرفتم</button>
+      <button class="no ${g.mark === false ? 'active' : ''}" onclick="shMark('${g.id}', false)">✗ نگرفتم</button>
     </div>` : '';
   const res = g.status === 'closed'
-    ? `<div class="sh-row" style="margin-top:8px"><span class="sh-muted">${g.pips} پیپ · ${g.r_multiple}R</span><span>${g.taken ? 'سود/زیان تو: ' + shMoney(g.my_pnl) : '<span class="sh-muted">وارد نشدی</span>'}</span></div>` : '';
+    ? `<div class="sh-row" style="margin-top:8px"><span class="sh-muted">${g.pips} پیپ · ${g.r_multiple}R</span><span>${g.taken ? 'سود/زیان تو: ' + shMoney(g.my_pnl) : '<span class="sh-muted">این معامله را نگرفتی</span>'}</span></div>` : '';
   return `<div class="sh-sig">
     <div class="sh-sig-top"><div><b>#${g.no} · ${escapeHtml(g.symbol)}</b> <span class="sh-dir ${buy ? 'buy' : 'sell'}">${buy ? 'BUY' : 'SELL'}</span></div>${chip}</div>
     <div class="sh-lv"><span><b>${shNum(g.entry, 3)}</b>ورود</span><span><b>${shNum(g.sl, 3)}</b>SL</span>${(g.tps || []).map((tp, i) => `<span><b>${shNum(tp, 3)}</b>TP${i + 1}</span>`).join('')}</div>
@@ -5311,10 +5312,10 @@ function shInvoiceHtml(i) {
     <div class="sh-amt">${shNum(i.amount)}$</div>
     <div class="sh-muted">صدور: ${shDT(i.created_at)} · مهلت: ${shDT(i.due_at)}</div>
     ${i.status === 'submitted'
-      ? `<div class="sh-banner warn" style="margin:8px 0 0"><div>پرداخت ثبت شد و منتظر تأیید ادمین است.<br><code>${escapeHtml(i.tx_id)}</code></div></div>`
+      ? `<div class="sh-banner warn" style="margin:8px 0 0"><div>پرداختت ثبت شد و منتظر تأیید ادمین است.<br><code>${escapeHtml(i.tx_id)}</code></div></div>`
       : `${i.note ? `<div class="sh-neg" style="margin-top:6px">${escapeHtml(i.note)}</div>` : ''}
          <div style="margin:8px 0">${pay}</div>
-         <input class="form-control" id="sh-tx-${i.id}" dir="ltr" placeholder="شناسه‌ی تراکنش (TXID)">
+         <input class="form-control" id="sh-tx-${i.id}" dir="ltr" placeholder="شناسه‌ی تراکنش (TXID) را اینجا بنویس">
          <button class="btn btn-primary btn-full" style="margin-top:8px" onclick="shSubmitTx('${i.id}', this)">ثبت پرداخت</button>`}
   </div>`;
 }
@@ -5324,7 +5325,7 @@ function shMark(sid, taken) {
     const r = await api('/api/share/mark', { method: 'POST', body: { signal_id: sid, taken } });
     shareState.signals = r.signals;
     renderShare();
-    toast(taken ? 'ثبت شد: گرفتم' : 'ثبت شد: نگرفتم');
+    toast(taken ? 'ثبت شد: این معامله را گرفتی' : 'ثبت شد: این معامله را نگرفتی');
   });
 }
 
@@ -5334,7 +5335,7 @@ function shSubmitTx(iid, btn) {
     btn.disabled = true;
     try {
       shareState = await api(`/api/share/invoice/${iid}/submit`, { method: 'POST', body: { tx_id: tx } });
-      toast('پرداخت ثبت شد؛ منتظر تأیید ادمین باش');
+      toast('پرداختت ثبت شد؛ منتظر تأیید ادمین باش');
       renderShare();
     } finally { btn.disabled = false; }
   });
@@ -5356,7 +5357,7 @@ function shReqLogin() {
   const cur = (shareState.account || {}).login || '';
   shPriceModal('درخواست تغییر شماره‌ی حساب', 'شماره‌ی حساب جدید', cur, (v) => shAction(async () => {
     await api('/api/share/settings', { method: 'POST', body: { login: v } });
-    toast('درخواست ثبت شد؛ بعد از تأیید ادمین اعمال می‌شود');
+    toast('درخواستت ثبت شد؛ بعد از تأیید ادمین اعمال می‌شود');
     await loadShare();
   }));
 }
@@ -5366,13 +5367,13 @@ function shPartnerCard(btn) {
     btn.disabled = true;
     try {
       const r = await api('/api/share/partner-card', { method: 'POST', body: {} });
-      toast(r.ok ? 'کارت دعوت در چت ربات برایت فرستاده شد' : 'ربات هنوز آماده نیست؛ کمی بعد دوباره تلاش کن');
+      toast(r.ok ? 'کارت دعوت داخل چت ربات برایت ارسال شد' : 'ربات هنوز آماده نیست؛ کمی بعد دوباره تلاش کن');
     } finally { btn.disabled = false; }
   });
 }
 
 function shLeave() {
-  if (!confirm('با خروج از شراکت در سود، دسترسی VIP‌ات قطع می‌شود. ادامه می‌دهی؟')) return;
+  if (!confirm('با خروج از شراکت در سود، دسترسی VIP‌ات قطع می‌شود. مطمئنی که می‌خواهی ادامه بدهی؟')) return;
   shAction(async () => {
     shareState = await api('/api/share/leave', { method: 'POST', body: {} });
     toast('از شراکت در سود خارج شدی');
@@ -5390,7 +5391,7 @@ function loadShareAdmin() {
   const card = document.getElementById('share-admin-card');
   if (!card) return;
   card.innerHTML = `
-    <div class="admin-header"><div class="admin-title"><svg><use href="#i-percent"/></svg>شراکت در سود</div><div class="admin-badge">SHARE</div></div>
+    <div class="admin-header"><div class="admin-title"><svg><use href="#i-pie"/></svg>شراکت در سود</div><div class="admin-badge">SHARE</div></div>
     <div class="sh-tabs" id="sh-admin-tabs">
       ${[['signals', 'سیگنال‌ها'], ['verify', 'اعتبارسنجی'], ['invoices', 'صورتحساب‌ها'], ['accounts', 'حساب‌ها'], ['referrals', 'رفرال'], ['settings', 'تنظیمات']].map(([k, l]) => `<button class="${shareAdminTab === k ? 'active' : ''}" onclick="shAdminTab('${k}')">${l}</button>`).join('')}
     </div>
@@ -5565,7 +5566,7 @@ async function shAdminAccounts(body) {
     <button class="btn btn-secondary btn-full" style="margin-bottom:12px" onclick="shSettleNow()">اجرای دستی تسویه</button>
     ${o.accounts.length ? o.accounts.map(a => `<div class="sh-row">
       <div><b>${escapeHtml(a.name || a.uid)}</b>${a.username ? ' <span class="sh-muted">@' + escapeHtml(a.username) + '</span>' : ''}
-        <div class="sh-muted">${a.tier} · ${SH_PERIOD[a.period] || a.period}${a.login ? ' · ' + escapeHtml(a.login) : ''}${a.loss_carry > 0 ? ' · کیف ضرر ' + a.loss_carry + '$' : ''} · اعتبار ${a.credit}/100</div></div>
+        <div class="sh-muted">${a.tier} · ${SH_PERIOD[a.period] || a.period}${a.login ? ' · ' + escapeHtml(a.login) : ''}${a.loss_carry > 0 ? ' · ضرر جبران‌نشده ' + a.loss_carry + '$' : ''} · اعتبار ${a.credit}/100</div></div>
       <div style="text-align:left"><span class="sh-chip ${a.status === 'active' ? 'win' : a.status === 'suspended' ? 'loss' : ''}">${({ active: 'فعال', suspended: 'متوقف', left: 'خارج‌شده' })[a.status] || a.status}</span>
         ${a.status !== 'left' ? `<div><button class="btn btn-ghost" style="padding:4px 8px;font-size:10px;margin-top:4px" onclick="shAccAct(${a.uid}, '${a.status === 'active' ? 'suspend' : 'resume'}')">${a.status === 'active' ? 'توقف' : 'فعال‌سازی'}</button></div>` : ''}</div>
     </div>`).join('') : '<div class="sh-muted">حسابی وجود ندارد.</div>'}`;
@@ -5596,7 +5597,7 @@ function shLoginReq(id, act) {
 
 const SH_CFG_FIELDS = [
   ['trial_days', 'روزهای امتحانی', 'int'], ['loss_pct_reduction', 'کاهش درصد پس از جبران ضرر', 'num'], ['min_pct', 'کف درصد', 'num'],
-  ['loss_expire_days', 'انقضای کیف ضرر (روز)', 'int'], ['min_invoice', 'حداقل مبلغ صورتحساب ($)', 'num'], ['due_hours', 'مهلت پرداخت (ساعت)', 'int'],
+  ['loss_expire_days', 'انقضای ضرر جبران‌نشده (روز)', 'int'], ['min_invoice', 'حداقل مبلغ صورتحساب ($)', 'num'], ['due_hours', 'مهلت پرداخت (ساعت)', 'int'],
   ['remind_hours', 'یادآوری پس از (ساعت)', 'int'], ['tier_lock_days', 'قفل تغییر سطح (روز)', 'int'], ['period_lock_days', 'قفل تغییر دوره (روز)', 'int'],
   ['track_lock_days', 'قفل تغییر مسیر (روز)', 'int'], ['mark_reminder_hour', 'ساعت یادآوری علامت‌زدن (-1 خاموش)', 'int'],
   ['open_signal_grace_hours', 'مهلت سیگنال باز (ساعت)', 'int'], ['access_days', 'پنجره‌ی دسترسی (روز)', 'int'],
