@@ -1,219 +1,232 @@
 # -*- coding: utf-8 -*-
-"""
-Azadi VIP — ماژول ۰۱ (تنظیمات)
-════════════════════════════════════════════════════════════════════
-مسئولیت: همه‌ی متغیرهای محیطی، تنظیمات اشتراکی فعلی و پیش‌فرض‌های سیستم
-«سهم از سود» (سطح‌ها، کیف ضرر، اعتبارسنجی، رفرال، ردیاب قیمت).
-"""
+# ═══ 01-core-config ═══
+# متغیرهای محیطی، تنظیمات قابل‌تغییر (با مقدار پیش‌فرض)، نقش‌ها و ابزارهای مشترک.
 
-from __future__ import annotations
-import os, sys, json, time, hmac, hashlib, uuid, asyncio, logging, threading, signal, atexit
-import json
-from io import BytesIO
-from pywebpush import webpush, WebPushException
-from datetime import datetime, timedelta, timezone
-from typing import Optional
+import os, sys, re, csv, io, json, time, hmac, hashlib, uuid, asyncio, logging, threading, copy
 from functools import wraps
-import urllib.parse
-import re
-
-from flask import Flask, request, jsonify, g, send_from_directory
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, Bot, WebAppInfo
-from telegram.constants import ParseMode
-from telegram.error import BadRequest, Forbidden, RetryAfter
 import html as _html
+from datetime import datetime, timedelta, timezone, date, time as dtime
+from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
+from typing import Optional, Any
+from zoneinfo import ZoneInfo
+
+from flask import Flask, Response, request, jsonify
+from telegram import (
+    Update, InlineKeyboardButton, InlineKeyboardMarkup, Bot,
+    BotCommand, BotCommandScopeChat, BotCommandScopeDefault,
+)
+from telegram.constants import ParseMode
+from telegram.error import BadRequest, Forbidden, RetryAfter, TelegramError
 from telegram.ext import (
     Application, CommandHandler, CallbackQueryHandler,
     ContextTypes, MessageHandler, filters,
 )
-from pymongo import MongoClient
-from pymongo.errors import DuplicateKeyError
+
+try:
+    from pymongo import MongoClient, ASCENDING, DESCENDING
+    from pymongo.errors import DuplicateKeyError
+except ImportError:                      # حالت حافظه (توسعه/تست)
+    MongoClient = None
+    DuplicateKeyError = Exception
+    ASCENDING, DESCENDING = 1, -1
 
 logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s — %(message)s",
     level=logging.INFO, stream=sys.stdout,
 )
-log = logging.getLogger("AzadiVIP")
+log = logging.getLogger("AzadiVip")
 
+PRODUCT_NAME = "Azadi Vip"
+CONSENT_VERSION = "1.2"          # نسخه جدید متن قوانین و تعهدات عضویت
 
 
 # ══════════════════════════════════════════════════════════════════════
-# CONFIG
+# ENV
 # ══════════════════════════════════════════════════════════════════════
+def _ids(raw: str) -> set:
+    return {int(x) for x in (raw or "").replace(" ", "").split(",") if x.strip().lstrip("-").isdigit()}
+
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 MONGODB_URI = os.environ.get("MONGODB_URI", "").strip()
-# آدرس خودکار: اگر WEBAPP_URL ست نشده باشد، آدرس خود سرویس Render (RENDER_EXTERNAL_URL) استفاده می‌شود
-WEBAPP_URL = (os.environ.get("WEBAPP_URL") or os.environ.get("RENDER_EXTERNAL_URL") or "https://vebapp.onrender.com").strip().rstrip("/")
 API_HOST = os.environ.get("API_HOST", "0.0.0.0")
 API_PORT = int(os.environ.get("PORT", os.environ.get("API_PORT", "8000")))
+ADMIN_API_TOKEN = os.environ.get("ADMIN_API_TOKEN", "").strip()
+# وب‌هوک: آدرس عمومی سرویس (در Render خودکار از RENDER_EXTERNAL_URL خوانده می‌شود).
+# اگر هیچ‌کدام نبود (مثلاً اجرای محلی)، ربات خودکار روی پولینگ می‌ماند.
+WEBHOOK_URL = (os.environ.get("WEBHOOK_URL") or os.environ.get("RENDER_EXTERNAL_URL") or "").strip().rstrip("/")
+WEBHOOK_SECRET = hashlib.sha256(("gp-webhook:" + BOT_TOKEN).encode()).hexdigest()[:32]   # از توکن ساخته می‌شود؛ متغیر جدید لازم نیست
 
-_admin_raw = os.environ.get("ADMIN_IDS", os.environ.get("ADMIN_ID", "605611554"))
-ADMIN_IDS = {int(x) for x in _admin_raw.replace(" ", "").split(",") if x.strip().isdigit()}
+OWNER_IDS = _ids(os.environ.get("ADMIN_IDS", ""))        # دسترسی کامل
+REVIEWER_IDS = _ids(os.environ.get("REVIEWER_IDS", ""))  # اعتبارسنجی، استثنا، درخواست‌ها
+CHANNEL_ID = os.environ.get("AZADI_CHANNEL_ID", os.environ.get("GOLD_CHANNEL_ID", "")).strip()  # نام قدیمی برای سازگاری پذیرفته می‌شود
+SUPPORT_CONTACT = os.environ.get("SUPPORT_CONTACT", "").strip()
+CHANNEL_JOIN_LINK = os.environ.get("CHANNEL_JOIN_LINK", "").strip()   # لینک عضویت کانال (برای کانال خصوصی؛ کانال عمومی خودکار از یوزرنیم ساخته می‌شود)
+BOT_USERNAME = os.environ.get("BOT_USERNAME", "").strip().lstrip("@")   # در استارت از get_me پر می‌شود
 
-FORCE_JOIN_CHANNEL = os.environ.get("FORCE_JOIN_CHANNEL", "@GoldLiveHunters")
-VIP_CHANNEL_ID = os.environ.get("VIP_CHANNEL_ID", "-1003988077931")
-
-def get_vip_channel_id_full() -> Optional[int]:
-    """آیدی عددی کامل کانال VIP (با پیشوند -100) را برمی‌گرداند، یا None اگر نامعتبر باشد."""
-    raw = str(VIP_CHANNEL_ID).strip()
-    if not raw.lstrip("-").isdigit():
-        return None
-    vip_id = int(raw)
-    if not raw.startswith("-100"):
-        vip_id = int("-100" + str(abs(vip_id)))
-    return vip_id
-
-PLAN_WEEKLY_USD = float(os.environ.get("PLAN_WEEKLY_USD", "20"))
-PLAN_MONTHLY_USD = float(os.environ.get("PLAN_MONTHLY_USD", "60"))
-PLAN_WEEKLY_DAYS = 7
-PLAN_MONTHLY_DAYS = 30
-
-DISCOUNT_CODE = os.environ.get("DISCOUNT_CODE", "AZADI30")
-DISCOUNT_PERCENT = float(os.environ.get("DISCOUNT_PERCENT", "30"))
-# مدت جشنواره (ساعت) — از لحظه‌ای که ادمین آن را فعال می‌کند
-PROMO_HOURS = float(os.environ.get("PROMO_HOURS", "24"))
-# پلنی که کد جشنواره فقط روی آن کار می‌کند
-PROMO_PLAN = "monthly"
-
-# ══════════════════════════════════════════════════════════════════════
-# اعلان‌ها — هر اعلان برای هر کاربر حداکثر NOTIF_MAX_ALERTS بار هشدار می‌دهد
-# ══════════════════════════════════════════════════════════════════════
-NOTIF_MAX_ALERTS  = max(1, int(os.environ.get("NOTIF_MAX_ALERTS", "3")))    # سقف تعداد هشدار برای هر سیگنال/پست
-NOTIF_MIN_GAP_SEC = max(0, int(os.environ.get("NOTIF_MIN_GAP_SEC", "60")))  # حداقل فاصله‌ی دو هشدار پشت‌سرهم (ثانیه)
-NOTIF_MAX_AGE_MIN = max(1, int(os.environ.get("NOTIF_MAX_AGE_MIN", "30")))  # اعلان قدیمی‌تر از این (دقیقه) دیگر هشدار نمی‌دهد
-SIGNAL_DEDUP_TTL  = 600   # همان متن/آلبوم/آپدیت تکراری کانال در این بازه (ثانیه) اعلان و پوش جدید نمی‌سازد
-
-# ══════════════════════════════════════════════════════════════════════
-# کد تخفیف مخفی (بدون بنر) — فقط برای کسانی که ادمین کد را به آن‌ها داده
-#   • کاربر آن را در همان کادر «کد تخفیف» صفحه‌ی پرداخت وارد می‌کند
-#   • هر کاربر فقط یک‌بار می‌تواند استفاده کند (سقف کلِ اختیاری با max_uses)
-#   • مقدار اولیه از همین‌جا (یا متغیرهای محیطی Render) خوانده می‌شود؛
-#     هر مقداری که ادمین از پنل ذخیره کند روی مقدار داخل کد اولویت دارد
-# ══════════════════════════════════════════════════════════════════════
-def _env_flag(name: str, default: str = "0") -> bool:
-    return os.environ.get(name, default).strip().lower() in ("1", "true", "yes", "on")
-
-SECRET_CODE_DEFAULTS = {
-    "code":     os.environ.get("SECRET_CODE", "").strip(),          # خودِ کد (بدون تفاوت حروف بزرگ/کوچک)
-    "active":   _env_flag("SECRET_CODE_ACTIVE", "0"),               # فعال/غیرفعال
-    "type":     os.environ.get("SECRET_CODE_TYPE", "percent").strip().lower(),   # percent = درصد | fixed = مبلغ ثابت (دلار)
-    "value":    float(os.environ.get("SECRET_CODE_VALUE", "20")),   # مقدار تخفیف (درصد یا دلار)
-    "max_uses": int(os.environ.get("SECRET_CODE_MAX_USES", "0")),   # سقف کل استفاده‌ها؛ ۰ = نامحدود
-    "plans":    [x.strip() for x in os.environ.get("SECRET_CODE_PLANS", "weekly,monthly").split(",") if x.strip()],
+# نقش‌ها → مجوزها (سطح‌بندی دسترسی ادمین‌ها، بخش ۱۸ مشخصات)
+ROLE_PERMS = {
+    "owner": {"*"},
+    "reviewer": {"view", "validate", "exceptions", "requests"},
 }
 
-VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "-3445WNET5gQwfQt0upQ3r_PH9iGHIm6OyEB1J9Ue8g")
-VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "BF1laYA2pDxRak_LkTZnA7VgotZWEibqHueGwyl73zk0PBP8BjK_wIXGfjZ78I0_bussAAkVOKoq3tTUpSbdHDs")
-VAPID_EMAIL = os.environ.get("VAPID_EMAIL", "mailto:azadimybusiness@gmail.com")
 
-PAYMENT_INFO = os.environ.get("PAYMENT_INFO",
-    "💳 <b>اطلاعات پرداخت:</b>\n"
-    "USDT BEP20(BSC):\n"
-    "<code>0x64a20067a62852b26556c87b5082aaa0c2359640</code>")
+# ══════════════════════════════════════════════════════════════════════
+# SETTINGS — همه با /set از ربات یا از API قابل تغییرند (بدون دیپلوی)
+# (نوع، پیش‌فرض، توضیح)  نوع‌ها: float int bool str float?  (float? = می‌تواند خالی باشد)
+# ══════════════════════════════════════════════════════════════════════
+SETTINGS_SCHEMA = {
+    # گروه‌های کارمزدی (بخش ۳.۳) — مبنا: لات ثابت عضو (پیش‌فرض) یا موجودی تأییدشده
+    "fee_basis":         ("str",    "lot", "مبنای گروه کارمزدی: lot = بر اساس لات ثابت عضو (پیش‌فرض) | balance = بر اساس موجودی تأییدشده. مثال: /set fee_basis lot"),
+    "fee_lot_tier1_max": ("float",  0.05,  "[مبنای لات] سقف گروه اول؛ لات تا و شامل این عدد"),
+    "fee_lot_tier2_max": ("float",  0.30,  "[مبنای لات] سقف گروه دوم؛ لات تا و شامل این عدد (بالاتر = گروه سوم)"),
+    "fee_tier1_max":     ("float",  100.0, "[مبنای موجودی] سقف گروه اول؛ موجودی کمتر از این عدد"),
+    "fee_tier2_max":     ("float",  500.0, "[مبنای موجودی] سقف گروه دوم؛ موجودی تا و شامل این عدد"),
+    "fee_pct_low":       ("float",  30.0,  "درصد سهم مجموعه برای گروه اول (لات کم)"),
+    "fee_pct_mid":       ("float",  20.0,  "درصد سهم مجموعه برای گروه دوم"),
+    "fee_pct_high":      ("float",  10.0,  "درصد سهم مجموعه برای گروه سوم (لات بالا)"),
+    # لات ثابت
+    "lot_min":           ("float",  0.01,  "کمترین لات مجاز"),
+    "lot_max":           ("float",  1.00,  "بیشترین لات مجاز"),
+    "lot_step":          ("float",  0.01,  "گام لات"),
+    "lot_min_per_1000":  ("float?", 0.02,  "کمترین لات به ازای هر ۱۰۰۰ دلار موجودی (خالی = بدون محدودیت). مثال: با ۰٫۰۲ و موجودی ۱۰۰۰ دلار، لات کمتر از ۰٫۰۲ مجاز نیست"),
+    "lot_max_per_1000":  ("float?", 0.10,  "سقف لات به ازای هر ۱۰۰۰ دلار موجودی برای مدیریت سرمایه (خالی = بدون محدودیت). مثال: با ۰٫۱۰ و موجودی ۱۰۰۰ دلار، لات بیشتر از ۰٫۱۰ مجاز نیست"),
+    # محاسبه مرجع
+    "contract_size":     ("float",  100.0, "اونس در هر لات XAUUSD"),
+    "ref_cost_per_lot":  ("float",  0.0,   "هزینه مرجع (اسپرد/کمیسیون) به دلار برای هر لات در هر معامله"),
+    # بیت‌کوین (BTCUSD) — حجم هر عضو برای سیگنال بیت‌کوین خودکار از لات طلای خودش ساخته می‌شود
+    "btc_auto_lot":      ("bool",   True,  "تنظیم خودکار حجم سیگنال بیت‌کوین برای هر عضو: ریسک دلاری سیگنال BTC ≈ ریسک دلاری یک سیگنال طلا با همان لات عضو و حد ضرر مبنا (btc_ref_gold_stop). خاموش = لات بیت‌کوین همان لات طلای عضو. مثال: /set btc_auto_lot 0"),
+    "btc_ref_gold_stop": ("float",  10.0,  "حد ضرر مبنای طلا به دلار برای محاسبه‌ی حجم بیت‌کوین. مثال: با 10 و لات طلای 0.02 ⇒ ریسک مبنا = 0.02×100×10 = 20 دلار؛ حجم BTC طوری می‌شود که حد ضرر سیگنال بیت‌کوین هم حدود 20 دلار ضرر بزند"),
+    "btc_contract_size": ("float",  1.0,   "واحد بیت‌کوین در هر لات BTCUSD (بسته به بروکر؛ در بیشتر بروکرها 1). حتماً با مشخصات نماد در بروکر خودتان چک کنید"),
+    "btc_ref_cost_per_lot": ("float", 0.0, "هزینه مرجع (اسپرد/کمیسیون) به دلار برای هر لات بیت‌کوین در هر معامله"),
+    "btc_pip_size":      ("float",  1.0,   "اندازه هر پیپ بیت‌کوین به قیمت (1 یعنی حرکت 1 دلاری = 1 پیپ)"),
+    "btc_lot_min":       ("float",  0.01,  "کمترین حجم بیت‌کوین (مطابق کمترین لات نماد در بروکر)"),
+    "btc_lot_step":      ("float",  0.01,  "گام حجم بیت‌کوین"),
+    "btc_lot_max":       ("float",  5.0,   "سقف حجم بیت‌کوین برای هر عضو (محافظ در برابر حد ضرر خیلی کوچک)"),
+    # زمان
+    "timezone":          ("str",    "Asia/Tehran", "منطقه زمانی روز معاملاتی"),
+    "day_start_hour":    ("int",    0,     "ساعت شروع روز معاملاتی در منطقه زمانی (۰ تا ۲۳)"),
+    # سیگنال
+    "signal_valid_min":  ("int",    60,    "مهلت پیش‌فرض دریافت سیگنال پس از انتشار (دقیقه)"),
+    "pip_size":          ("float",  0.1,   "اندازه هر پیپ طلا به قیمت (۰.۱ یعنی حرکت ۱ دلاری = ۱۰ پیپ)"),
+    "channel_show_levels": ("bool", False, "نمایش قیمت‌های ورود/حد ضرر/اهداف در پست کانال؛ فقط در حالت teaser اثر دارد (در حالت notice هیچ‌وقت قیمت نمی‌آید)"),
+    "channel_post_mode": ("str",    "notice", "حالت پست کانال. notice (پیش‌فرض) = فقط اطلاعیه «سیگنال جدید ثبت شد»، بدون جهت و پیپ و قیمت | teaser = جهت و فاصله‌ها به پیپ هم نمایش داده می‌شود. مثال: /set channel_post_mode teaser"),
+    "channel_notice_text": ("str",  "",    "متن دلخواه پست اطلاعیه کانال (حداکثر 700 نویسه). جایگزین‌ها: {sid} شناسه، {symbol} نماد، {valid_until} پایان مهلت، {minutes} مدت مهلت؛ \\n = خط جدید؛ «-» = برگشت به پیش‌فرض"),
+    "auto_card":         ("bool",   True,  "ساخت خودکار کارت گرافیکی سیگنال (کانال و ربات) وقتی ادمین عکس نگذاشته باشد"),
+    "card_lang":         ("str",    "mix", "زبان نوشته‌های کارت: fa = همه فارسی | en = همه انگلیسی | mix = عنوان‌ها انگلیسی (BUY، SL، TP) و توضیح‌ها فارسی. اگر فونت فارسی روی سرور نباشد کارت خودکار انگلیسی می‌شود. مثال: /set card_lang fa"),
+    "card_logo":         ("bool",   True,  "نمایش لوگو (فایل logo.png) روی کارت سیگنال"),
+    "card_watermark":    ("bool",   True,  "واترمارک کم‌رنگ لوگو پشت نمودار سطوح کارت"),
+    "card_frame":        ("bool",   True,  "قاب طلایی و درخشش دور کارت"),
+    "card_footer":       ("str",    "",    "متن پاورقی کارت (مثلاً آیدی کانال، حداکثر 60 نویسه)؛ خالی (none) = نام برند"),
+    "card_notice_title": ("str",    "",    "عنوان بزرگ کارت اطلاعیه (حداکثر 28 نویسه)؛ «-» = پیش‌فرض. مثال: /set card_notice_title سیگنال تازه"),
+    "card_notice_note":  ("str",    "",    "پیام وسط کارت اطلاعیه (حداکثر 170 نویسه)؛ «-» = پیش‌فرض"),
+    "card_notice_cta":   ("str",    "",    "متن دکمه‌ی طلایی کارت اطلاعیه (حداکثر 34 نویسه، مثلاً: دریافت سیگنال از ربات)؛ «-» = پیش‌فرض"),
+    "card_notice_warn":  ("str",    "",    "هشدار قرمز پایین کارت اطلاعیه (حداکثر 190 نویسه)؛ «-» = پیش‌فرض"),
+    "card_notice_rr":    ("bool",   False, "نمایش ریسک، ریوارد (به پیپ) و ریسک به ریوارد روی کارت اطلاعیه؛ جهت و قیمت‌ها همچنان مخفی می‌مانند. مثال: /set card_notice_rr true"),
+    "card_notice_foot":  ("str",    "",    "متن کوچک گوشه‌ی پایین کارت اطلاعیه، زیر نام برند (حداکثر 40 نویسه)؛ «-» = پیش‌فرض. مثال: /set card_notice_foot اطلاعیه · ریسک دارد"),
+    "card_notice_cap":   ("str",    "",    "برچسب کوچک کنار لوگوی کارت اطلاعیه (حداکثر 24 نویسه)؛ «-» = پیش‌فرض"),
+    # تسویه
+    "due_hours":         ("int",    48,    "مهلت پرداخت صورت‌حساب (ساعت)"),
+    "block_on_overdue":  ("bool",   True,  "محدودکردن مشارکت جدید در صورت سررسیدگذشته"),
+    "pay_info":          ("str",    "",    "روش پرداخت (متن نمایشی در صورت‌حساب)"),
+    # اعتبارسنجی
+    "resubmit_hours":    ("int",    48,    "مهلت پیش‌فرض ارسال اسکرین رکورد مجدد (ساعت)"),
+    "recheck_days":      ("int",    0,     "دوره بررسی مجدد موجودی (روز)؛ ۰ = خاموش"),
+    "video_keep_days":   ("int",    90,    "نگهداری اسکرین رکوردها پس از بررسی (روز)"),
+    # استثنا
+    "exception_claim_hours":  ("int", 48,  "حداکثر فاصله ثبت ادعا از انتشار سیگنال (ساعت)"),
+    "exception_review_hours": ("int", 72,  "مهلت رسیدگی ادمین به هر ادعا (ساعت)"),
+    # پیام شروع
+    "welcome_photo":     ("str",    "",    "شناسه‌ی فایل عکس پیام استارت. با دستور /startphoto تنظیم می‌شه؛ دستی عوضش نکن (حذف: /startphoto off)"),
+    # دعوت و درآمد (معرف)
+    "referral_photo":   ("str",    "",    "شناسه‌ی فایل عکس بنر دعوت. با دستور /invitephoto تنظیم می‌شه؛ دستی عوضش نکن (حذف: /invitephoto off)"),
+    "referral_enabled":  ("bool",   True,  "فعال‌بودن بخش همکاری و درآمد (معرف)"),
+    "referral_pct":      ("float",  20.0,  "درصد سهم معرف از کارمزد پرداخت‌شده‌ی تریدر معرفی‌شده"),
+    # عضویت اجباری در کانال
+    "force_join_enabled": ("bool", True, "عضویت اجباری: کاربر تا در کانال (AZADI_CHANNEL_ID) عضو نشده نمی‌تواند ثبت‌نام را شروع یا ادامه دهد. بدون AZADI_CHANNEL_ID اثری ندارد. مثال: /set force_join_enabled 0"),
+    "channel_link":       ("str",   CHANNEL_JOIN_LINK, "لینک دکمه‌ی عضویت در کانال (مثلاً https://t.me/mychannel یا لینک دعوت کانال خصوصی)؛ خالی (-) = برای کانال عمومی خودکار از یوزرنیم ساخته می‌شود"),
+    # پشتیبانی
+    "support_contact":   ("str",    SUPPORT_CONTACT, "شناسه یا لینک پشتیبانی"),
+}
 
-IRAN_TZ = timezone(timedelta(hours=3, minutes=30))
+# گروه‌بندی تنظیمات برای /settings و پنل: (شناسه برای /settings شناسه، عنوان، توضیح کوتاه، کلیدها)
+SETTINGS_GROUPS = [
+    ("fees", "کارمزد", "گروه‌های کارمزدی بر پایه‌ی لات ثابت (یا موجودی) عضو و سهم مجموعه از سود",
+     ["fee_basis", "fee_lot_tier1_max", "fee_lot_tier2_max", "fee_pct_low", "fee_pct_mid", "fee_pct_high",
+      "fee_tier1_max", "fee_tier2_max"]),
+    ("lot", "لات", "محدوده‌ی لات ثابت عضو و حداقل/حداکثر نسبت به موجودی",
+     ["lot_min", "lot_max", "lot_step", "lot_min_per_1000", "lot_max_per_1000"]),
+    ("calc", "محاسبه مرجع", "عددهای پایه‌ی محاسبه‌ی پیپ و سود",
+     ["contract_size", "ref_cost_per_lot", "pip_size"]),
+    ("btc", "بیت‌کوین", "حجم خودکار سیگنال بیت‌کوین بر پایه‌ی لات طلای هر عضو",
+     ["btc_auto_lot", "btc_ref_gold_stop", "btc_contract_size", "btc_ref_cost_per_lot", "btc_pip_size",
+      "btc_lot_min", "btc_lot_step", "btc_lot_max"]),
+    ("time", "زمان", "منطقه‌ی زمانی و شروع روز معاملاتی",
+     ["timezone", "day_start_hour"]),
+    ("signal", "سیگنال", "مهلت دریافت سیگنال",
+     ["signal_valid_min"]),
+    ("join", "عضویت اجباری", "شرط عضویت در کانال قبل از ثبت‌نام",
+     ["force_join_enabled", "channel_link"]),
+    ("channel", "پست کانال", "چی توی کانال منتشر می‌شه. راهنما: /cardhelp",
+     ["channel_post_mode", "channel_show_levels", "channel_notice_text"]),
+    ("card", "کارت گرافیکی", "ظاهر و زبان و متن کارت سیگنال. راهنما: /cardhelp",
+     ["auto_card", "card_lang", "card_logo", "card_watermark", "card_frame", "card_footer",
+      "card_notice_title", "card_notice_note", "card_notice_cta", "card_notice_warn", "card_notice_foot", "card_notice_cap", "card_notice_rr"]),
+    ("settle", "تسویه و پرداخت", "مهلت صورت‌حساب و روش پرداخت",
+     ["due_hours", "block_on_overdue", "pay_info"]),
+    ("check", "اعتبارسنجی و استثنا", "بررسی موجودی، اسکرین رکورد و رسیدگی به ادعاها",
+     ["resubmit_hours", "recheck_days", "video_keep_days", "exception_claim_hours", "exception_review_hours"]),
+    ("start", "پیام شروع", "عکس بالای پیام خوش‌آمد /start. راهنما: /startphoto",
+     ["welcome_photo"]),
+    ("referral", "همکاری و درآمد", "سهم معرف و عکس بنر دعوت. راهنما: /invitephoto",
+     ["referral_enabled", "referral_pct", "referral_photo"]),
+    ("support", "پشتیبانی", "راه ارتباط عضو با پشتیبانی",
+     ["support_contact"]),
+]
 
-if not BOT_TOKEN:
-    log.critical("❌ BOT_TOKEN تنظیم نشده!")
-    sys.exit(1)
+def _settings_defaults() -> dict:
+    return {k: v[1] for k, v in SETTINGS_SCHEMA.items()}
 
 
 # ══════════════════════════════════════════════════════════════════════
 # HELPERS
 # ══════════════════════════════════════════════════════════════════════
-def now_ir() -> datetime:
-    return datetime.now(IRAN_TZ)
+_TS_FMT = "%Y-%m-%dT%H:%M:%S.%fZ"      # قالب ثابت ⇒ مقایسه‌ی رشته‌ای = مقایسه‌ی زمانی
 
-def is_admin(uid: int) -> bool:
-    return uid in ADMIN_IDS
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
 
-def fmt_timedelta(seconds: float) -> str:
-    seconds = max(0, int(seconds))
-    d, rem = divmod(seconds, 86400)
-    h, rem = divmod(rem, 3600)
-    m, _ = divmod(rem, 60)
-    parts = []
-    if d: parts.append(f"{d} روز")
-    if h or d: parts.append(f"{h} ساعت")
-    parts.append(f"{m} دقیقه")
-    return " و ".join(parts) if parts else "کمتر از یک دقیقه"
+def iso(dt: datetime) -> str:
+    return dt.astimezone(timezone.utc).strftime(_TS_FMT)
 
-def get_discounted_price(price: float) -> float:
-    if DISCOUNT_PERCENT <= 0 or DISCOUNT_PERCENT > 100:
-        return price
-    return price * (100 - DISCOUNT_PERCENT) / 100
+def now_iso() -> str:
+    return iso(utcnow())
 
-def verify_telegram_init_data(init_data: str, bot_token: str) -> Optional[dict]:
-    try:
-        parsed_pairs = urllib.parse.parse_qsl(init_data, keep_blank_values=True)
-        parsed = {k: v for k, v in parsed_pairs}
-        received_hash = parsed.pop("hash", None)
-        if not received_hash:
-            return None
-        data_check = "\n".join(f"{k}={v}" for k, v in sorted(parsed.items()))
-        secret_key = hmac.new(b"WebAppData", bot_token.encode(), hashlib.sha256).digest()
-        expected_hash = hmac.new(secret_key, data_check.encode(), hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(expected_hash, received_hash):
-            return None
-        user_str = parsed.get("user", "{}")
-        return json.loads(user_str)
-    except Exception as e:
-        log.error(f"initData verify error: {e}")
+def parse_iso(s: str) -> datetime:
+    return datetime.strptime(s, _TS_FMT).replace(tzinfo=timezone.utc)
+
+def D(x) -> Decimal:
+    """تبدیل امن به Decimal (float از طریق str تا خطای دودویی وارد نشود)."""
+    if isinstance(x, Decimal):
+        return x
+    return Decimal(str(x))
+
+def q2(x) -> Decimal:
+    return D(x).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+def f2(x) -> float:
+    return float(q2(x))
+
+def new_id(prefix: str, n: int = 8) -> str:
+    return f"{prefix}-{uuid.uuid4().hex[:n].upper()}"
+
+_FA_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩٫٬،", "01234567890123456789.,,")
+
+def norm_number(text: str) -> Optional[Decimal]:
+    """عدد را از متن (ارقام فارسی/عربی هم) می‌خواند؛ نامعتبر ⇒ None."""
+    s = (text or "").strip().translate(_FA_DIGITS).replace(",", "").replace(" ", "").replace("$", "")
+    if not re.fullmatch(r"\d+(\.\d+)?", s):
         return None
-
-
-
-
-# ══════════════════════════════════════════════════════════════════════
-# SHARE SYSTEM — پیش‌فرض‌های سیستم «سهم از سود» (همه از پنل ادمین قابل تغییرند)
-# ══════════════════════════════════════════════════════════════════════
-SHARE_DEFAULTS = {
-    # مسیر اشتراکی: پیش‌فرض خاموش (مشترکین فعلی تا پایان دوره کار می‌کنند)
-    "sub_enabled": _env_flag("SUB_ENABLED", "0"),
-    "share_enabled": True,
-    "tiers": {
-        "small":  {"label": "کوچک",  "range": "زیر ۵۰۰ دلار",       "lot": 0.01, "pct": 30.0},
-        "medium": {"label": "متوسط", "range": "۵۰۰ تا ۵۰۰۰ دلار",   "lot": 0.10, "pct": 25.0},
-        "large":  {"label": "بزرگ",  "range": "بالای ۵۰۰۰ دلار",    "lot": 0.50, "pct": 20.0},
-    },
-    "tier_lock_days": 30,            # تغییر سطح حساب: هر N روز یک‌بار
-    "period_lock_days": 7,           # تغییر دوره‌ی تسویه: هر N روز یک‌بار
-    "track_lock_days": 30,           # تغییر مسیر (رایگان/اشتراکی)
-    "trial_days": 3,                 # روزهای اول بدون پرداخت
-    "period_mult": {"daily": 1.0, "weekly": 1.1},   # ضریب درصد بر اساس دوره‌ی تسویه
-    "loss_pct_reduction": 10.0,      # کاهش درصد (واحد) روزی که ضرر قبلی جبران می‌شود
-    "min_pct": 5.0,                  # کف درصد بعد از کاهش
-    "loss_expire_days": 14,          # انقضای کیف ضرر
-    "min_invoice": 1.0,              # کمتر از این مبلغ به دوره‌ی بعد منتقل می‌شود (دلار)
-    "due_hours": 48,                 # مهلت پرداخت صورتحساب
-    "remind_hours": 24,              # یادآوری بعد از این ساعت (از صدور صورتحساب)
-    "contract_size": {"XAUUSD": 100.0, "default": 100.0},   # اونس در هر لات
-    "unmarked_counts_as_taken": False,   # سیگنال علامت‌نخورده = نگرفته
-    "mark_reminder_hour": 22,        # ساعت یادآوری علامت‌زدن (به وقت ایران)؛ -1 = خاموش
-    "open_signal_grace_hours": 48,   # سیگنال بازِ قدیمی‌تر از این از محاسبه حذف می‌شود
-    "access_days": 45,               # طول پنجره‌ی دسترسی (تمدید خودکار توسط نگهبان)
-    "pay_info": PAYMENT_INFO,
-
-    # ── فاز ۲: تأیید راستگویی و امتیاز اعتبار ──
-    "credit_start": 50,              # امتیاز شروع (۰ تا ۱۰۰)
-    "credit_approve": 10,            # +امتیاز برای ویدیوی تأییدشده
-    "credit_reject": -15,            # −امتیاز برای رد
-    "credit_suspicious": -25,       # −امتیاز برای مشکوک/تناقض
-    "credit_discount_threshold": 70, # امتیاز ≥ این ← تخفیف درصد سهم
-    "credit_discount_pct": 5,        # مقدار تخفیف (واحد درصد)
-    "special_signal_min_credit": 80, # سیگنال ویژه فقط برای امتیاز ≥ این
-    "video_keep_days": 7,            # نگهداری رکورد ویدیوها (روز)
-    "verify_note": "ویدیوی کوتاه از تاریخچه‌ی همان روز را — همراه کد تصادفی و شماره‌ی حساب — برای همین ربات بفرست (فوروارد نکن).",
-
-    # ── فاز ۳: رفرال و گزارش ماهانه ──
-    "ref_discount_pct": 5,           # تخفیف سهم (واحد درصد) برای هر یک از طرف رفرال
-    "ref_discount_cap": 10,          # سقف کل تخفیف رفرالی داوران (واحد درصد)
-    "report_day": 1,                 # روز ارسال گزارش ماهانه (۱ = اول ماه)
-    "report_hour": 10,                # ساعت ارسال گزارش ماهانه (به وقت ایران)
-
-    # ── ماژول‌های اختیاری (پیش‌فرض خاموش) ──
-    "price_tracker_enabled": False,   # ردیابی خودکار قیمت برای TP/SL
-    "price_tracker_interval_min": 5, # فاصله‌ی بررسی ردیاب (دقیقه)
-    "auto_tx_verify": False,          # تشخیص خودکار تراکنش USDT روی زنجیره
-    "wallet_address": "",            # آدرس کیف پول برای تطبیق خودکار (خالی = از pay_info استخراج می‌شود)
-}
+    try:
+        return Decimal(s)
+    except InvalidOperation:
+        return None
