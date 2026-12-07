@@ -197,6 +197,8 @@ def card_data(snap: dict, with_prices: bool, notice: bool = False) -> dict:
         "lang": card_lang_of(c.get("card_lang")), "logo": bool(c.get("card_logo", True)),
         "watermark": bool(c.get("card_watermark", True)), "frame": bool(c.get("card_frame", True)),
         "footer": str(c.get("card_footer") or "").strip(),
+        "valid_label": str(c.get("card_valid_label") or "").strip(),
+        "sig_note": str(c.get("card_sig_note") or "").strip(),
         "notice_rr": bool(c.get("card_notice_rr")),
     }
 
@@ -439,11 +441,18 @@ def render_card(data: dict) -> bytes:
 
 
     # ── پاورقی ──
+    def fit(s_, sz, bold, maxw, min_sz=12):                    # متن بلند را کوچک می‌کند تا از قاب بیرون نزند
+        while sz > min_sz and tw(s_, sz, bold) > maxw:
+            sz -= 1
+        return sz
     if data["valid_until"]:
-        text(d, (44, 504), f"{L['valid']} {data['valid_until']}", 28, C["gold"], True)
+        vtxt = f"{data.get('valid_label') or L['valid']} {data['valid_until']}"
+        text(d, (44, 504), vtxt, fit(vtxt, 28, True, 430), C["gold"], True)
     text(d, (44, 538), f"{data['stamp']}  {data['tz']}".strip(), 18, C["muted"])
-    text(d, (1036, 504), data.get("footer") or "AZADI VIP", 24, C["muted"], True, "rm")
-    text(d, (1036, 538), N["foot"] if notice else L["note"], 17, C["muted"], False, "rm")
+    ftxt = data.get("footer") or "AZADI VIP"
+    text(d, (1036, 504), ftxt, fit(ftxt, 24, True, 560), C["muted"], True, "rm")
+    ntxt = N["foot"] if notice else (data.get("sig_note") or L["note"])
+    text(d, (1036, 538), ntxt, fit(ntxt, 17, False, 560), C["muted"], False, "rm")
 
     # ── قاب طلایی ──
     if data.get("frame", True):

@@ -49,6 +49,7 @@ def _coerce_setting(typ: str, raw):
 _CLEARABLE_TEXT_SETTINGS = {                       # متن‌های دلخواه: «-» یعنی برگشت به پیش‌فرض؛ مقدار = حداکثر طول
     "channel_notice_text": 700, "card_notice_title": 28, "card_notice_note": 170,
     "card_notice_cta": 34, "card_notice_warn": 190, "card_notice_foot": 40, "card_notice_cap": 24, "channel_link": 200,
+    "card_valid_label": 20, "card_sig_note": 60, "card_footer": 60,
 }
 
 
@@ -72,8 +73,6 @@ def set_setting(key: str, raw, actor: int):
             raise ValueError("فقط notice یا teaser")
         if key == "card_lang" and val not in ("fa", "en", "mix"):
             raise ValueError("فقط fa یا en یا mix")
-        if key == "card_footer" and val is not None and len(val) > 60:
-            raise ValueError("حداکثر ۶۰ نویسه")
         if key in ("lot_step", "btc_lot_step", "btc_lot_min", "btc_lot_max", "btc_contract_size",
                    "btc_pip_size", "btc_ref_gold_stop") and val <= 0:
             raise ValueError("باید بزرگ‌تر از صفر باشد")
